@@ -1,3 +1,4 @@
+```
 Columbina/
     ├── Columbina.sln
     ├── src/
@@ -58,3 +59,4 @@ Columbina/
         ├── Columbina.UnitTests/                     # Test untuk Domain & Application (tanpa IO)
         ├── Columbina.IntegrationTests/              # Test API Endpoints & Database nyata
         └── Columbina.ArchitectureTests/             # NetArchTest (Memastikan UI tidak panggil Infra)
+```
