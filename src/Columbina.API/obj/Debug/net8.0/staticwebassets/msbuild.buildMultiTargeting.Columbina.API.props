@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\Columbina.API.props" />
-</Project>
