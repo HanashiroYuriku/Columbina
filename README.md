@@ -3,15 +3,15 @@ Columbina/
     ├── Columbina.sln
     ├── src/
     │   │
-    │   ├── Columbina.Domain/                        # [Enterprise Logic]
+    │   ├── Columbina.Domain/                        # [Enterprise Logic Layer]
     │   │   ├── Common/                              # BaseEntity.cs, AuditableEntity.cs
-    │   │   ├── Entities/                            # User.cs (Model Database murni)
+    │   │   ├── Entities/                            # User.cs (Pure Domain/Database Models without dependencies)
     │   │   ├── Enums/                               # RoleEnum.cs
-    │   │   └── Exceptions/                          # DomainException.cs, NotFoundException.cs
+    │   │   └── Exceptions/                          # Domain-specific custom exceptions (e.g., DomainException.cs, NotFoundException.cs)
     │   │
-    │   ├── Columbina.Application/                   # [Use Cases (CQRS & Vertical Slicing)]
+    │   ├── Columbina.Application/                   # [Application Layer: Use Cases (CQRS & Vertical Slicing)]
     │   │   ├── Common/                              
-    │   │   │   ├── Behaviors/                       # ValidationBehavior.cs, LoggingBehavior.cs (Pipeline MediatR)
+    │   │   │   ├── Behaviors/                       # MediatR Pipeline Behaviors (e.g., ValidationBehavior, LoggingBehavior)
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
     │   │   │   │   ├── Caching/                     # ICacheService.cs
@@ -19,44 +19,44 @@ Columbina/
     │   │   │   └── Models/                          # ApiResponse.cs, PaginatedList.cs
     │   │   │
     │   │   ├── Features/                            
-    │   │   │   └── Users/                           # Semua Use Case tentang User
+    │   │   │   └── Users/                           # All Use Cases related to Users
     │   │   │       ├── Commands/                    
     │   │   │       │   └── CreateUser/
-    │   │   │       │       ├── CreateUserCommand.cs          # Pengganti DTO Request
-    │   │   │       │       ├── CreateUserCommandHandler.cs   # Pengganti UserService.CreateUserAsync
-    │   │   │       │       └── CreateUserCommandValidator.cs # FluentValidation
+    │   │   │       │       ├── CreateUserCommand.cs           # Request DTO / Command Object
+    │   │   │       │       ├── CreateUserCommandHandler.cs    # Business logic handler for the Command
+    │   │   │       │       └── CreateUserCommandValidator.cs  # FluentValidation rules for the Command
     │   │   │       └── Queries/                     
     │   │   │           └── GetAllUsers/
     │   │   │               ├── GetAllUsersQuery.cs
     │   │   │               └── GetAllUsersQueryHandler.cs
     │   │   │
-    │   │   └── DependencyInjection.cs               # Registrasi MediatR & FluentValidation
+    │   │   └── DependencyInjection.cs               # MediatR & FluentValidation Service Registration
     │   │
-    │   ├── Columbina.Infrastructure/                # [External, Database, & Tools]
+    │   ├── Columbina.Infrastructure/                # [Infrastructure Layer: External Services, Database, & Tools]
     │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs
     │   │   ├── Caching/                             # RedisCacheService.cs
     │   │   ├── Data/                                
-    │   │   │   ├── Configurations/                  # UserConfiguration.cs (Fluent API Setup)
-    │   │   │   ├── Migrations/                      # Auto-generated EF Core
-    │   │   │   ├── Repositories/                    # UserRepository.cs (Implementasi IUserRepository)
-    │   │   │   └── ApplicationDbContext.cs          # Jembatan EF Core
+    │   │   │   ├── Configurations/                  # EF Core Entity Configurations (Fluent API Setup)
+    │   │   │   ├── Migrations/                      # Auto-generated EF Core Migrations
+    │   │   │   ├── Repositories/                    # UserRepository.cs (IUserRepository Implementation)
+    │   │   │   └── ApplicationDbContext.cs          # Main EF Core DbContext
     │   │   ├── ExternalServices/                    # EmailService.cs
-    │   │   ├── Logging/                             # Custom Serilog enrichers / penyerap log
-    │   │   └── DependencyInjection.cs               # Registrasi DB, Redis, & class implementasi
+    │   │   ├── Logging/                             # Custom Serilog Enrichers / Log Sinks
+    │   │   └── DependencyInjection.cs               # DB, Redis, and Infrastructure implementations registration
     │   │
-    │   └── Columbina.API/                           # [Presentation / Entry Point]
+    │   └── Columbina.API/                           # [Presentation Layer / Entry Point]
     │       ├── Controllers/v1/                      # UsersController.cs
     │       ├── Extensions/                          # SwaggerSetup.cs, SerilogSetup.cs
-    │       ├── Handlers/                            # GlobalExceptionHandler.cs (Format RFC 7807)
+    │       ├── Handlers/                            # GlobalExceptionHandler.cs (RFC 7807 Problem Details formatting)
     │       ├── Health/                              # DatabaseHealthCheck.cs
     │       ├── Middlewares/                         # RequestLoggingMiddleware.cs
     │       ├── Properties/                          # launchSettings.json
-    │       ├── appsettings.json                     # Connection Strings & Config
-    │       ├── appsettings.Development.json
-    │       └── Program.cs                           # Composition Root
+    │       ├── appsettings.json                     # Main configuration (Connection strings, Logging levels)
+    │       ├── appsettings.Development.json         # Development environment overrides
+    │       └── Program.cs                           # Composition Root: Dependency Injection & Middleware Pipeline
     │
     └── tests/
-        ├── Columbina.UnitTests/                     # Test untuk Domain & Application (tanpa IO)
-        ├── Columbina.IntegrationTests/              # Test API Endpoints & Database nyata
-        └── Columbina.ArchitectureTests/             # NetArchTest (Memastikan UI tidak panggil Infra)
+        ├── Columbina.UnitTests/                     # Tests for Domain & Application logic (No I/O dependencies)
+        ├── Columbina.IntegrationTests/              # Tests for API Endpoints & actual Database integration
+        └── Columbina.ArchitectureTests/             # NetArchTest (Ensures architectural boundaries are not violated)
 ```
