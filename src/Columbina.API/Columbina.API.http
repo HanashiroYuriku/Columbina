@@ -1,0 +1,6 @@
+@Columbina.API_HostAddress = http://localhost:5098
+
+GET {{Columbina.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
