@@ -1,3 +1,6 @@
+# Columbina - .NET 8 Base Template
+An Enterprise-standard modular backend template utilizing Clean Architecture, Vertical Slicing, and CQRS approaches.
+
 ```
 Columbina/
     ├── Columbina.sln
@@ -59,4 +62,83 @@ Columbina/
         ├── Columbina.UnitTests/                     # Tests for Domain & Application logic (No I/O dependencies)
         ├── Columbina.IntegrationTests/              # Tests for API Endpoints & actual Database integration
         └── Columbina.ArchitectureTests/             # NetArchTest (Ensures architectural boundaries are not violated)
+```
+
+## Core Features
+- Architecture: Clean Architecture + Vertical Slice Architecture (feature-based).
+
+- CQRS: MediatR (Separation of Commands and Queries).
+
+- Validation: FluentValidation integrated with MediatR Pipeline Behaviors.
+
+- Error Handling: International standard Global Exception Handler (RFC 7807 / Problem Details).
+
+- Database: Entity Framework Core + Pomelo MySQL + Fluent API Configurations.
+
+- Design Pattern: Repository Pattern (Database abstraction).
+
+- Security: Hashing using BCrypt.Net-Next.
+
+- Logging (Upcoming): Global Serilog + MediatR Logging Behavior.
+
+## Execution Roadmap
+### 1. Legacy Architecture Cleanup: Removing traditional, centralized Services and DTOs patterns.
+
+### 2. Domain Setup: Defining Entities, Enums (core business rules), and Exceptions.
+
+### 3. Application Setup (CQRS):
+
+- Creating the Features folder.
+
+- Creating Commands, Handlers, and Validators.
+
+- Registering MediatR and FluentValidation in DI.
+
+### 4. Infrastructure Setup (Database):
+
+- Creating ApplicationDbContext.
+
+- Configuring ConnectionStrings in appsettings.json.
+
+- Creating table rules using Fluent API (Configurations).
+
+### 5. Repositories Setup (Contracts):
+
+- Creating concrete implementation classes (e.g., UserRepository).
+
+- Implementing all interface methods (use throw new NotImplementedException(); for unused ones to comply with strict compiler rules).
+
+### 6. Database Migration Execution: Generating and pushing tables to MySQL.
+
+## CLI Commands
+### 1. Package Installation (Application Layer):
+```bash
+cd src/Columbina.Application
+dotnet add package MediatR
+dotnet add package FluentValidation.DependencyInjectionExtensions
+```
+
+### 2. Package Installation (Infrastructure & API Layers):
+```bash
+cd src/Columbina.Infrastructure
+dotnet add package Microsoft.EntityFrameworkCore --version 8.0.11
+dotnet add package Pomelo.EntityFrameworkCore.MySql --version 8.0.2
+dotnet add package BCrypt.Net-Next
+
+cd ../Columbina.API
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.0.11
+```
+
+### 3. Compilation Check (Must be run from the Root Project):
+```bash
+dotnet build
+```
+
+### 4. Database Migrations (Must be run from the Root Project):
+```bash
+# 1. Create table blueprints
+dotnet ef migrations add InitialCreate --project src/Columbina.Infrastructure --startup-project src/Columbina.API
+
+# 2. Execute table creation to MySQL
+dotnet ef database update --project src/Columbina.Infrastructure --startup-project src/Columbina.API
 ```
