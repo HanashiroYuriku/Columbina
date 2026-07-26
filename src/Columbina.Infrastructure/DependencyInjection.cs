@@ -1,6 +1,8 @@
 using Columbina.Application.Common.Interfaces.Authentication;
+using Columbina.Application.Common.Interfaces.Repositories;
 using Columbina.Infrastructure.Authentication;
 using Columbina.Infrastructure.Data;
+using Columbina.Infrastructure.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,9 @@ public static class DependencyInjection
 
         // register Password Hash
         services.AddScoped<IPasswordHasher, BycryptPasswordHasher>();
+        // register user repository
+        services.AddScoped<IUserRepository, UserRepository>();
+
         return services;
     }
 }
