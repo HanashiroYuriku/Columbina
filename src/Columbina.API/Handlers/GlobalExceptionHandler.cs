@@ -1,3 +1,4 @@
+using Columbina.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,15 +19,48 @@ public class GlobalExceptionHandler : IExceptionHandler
         CancellationToken cancellationToken
     )
     {
-        _logger.LogError(exception, "Unhandled exception occured: {message}", exception.Message);
+        _logger.LogError(exception, "Exception occured: {message}", exception.Message);
 
         var problemDetails = new ProblemDetails
         {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "Server Error",
-            Detail = exception.Message,
             Instance = httpContext.Request.Path
         };
+
+        // Add your error exception
+        switch (exception)
+        {
+            case FluentValidation.ValidationException validationException:
+                problemDetails.Title = "Validation Failed";
+                problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.1";
+                problemDetails.Status = StatusCodes.Status400BadRequest;
+                problemDetails.Detail = "Validation failed on Some Field";
+
+                problemDetails.Extensions["errors"] = validationException.Errors
+                    .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
+                    .ToDictionary(
+                        failureGroup => failureGroup.Key, 
+                        failureGroup => failureGroup.ToArray()
+                    );
+            break;
+
+            case ConflictException conflictException:
+                problemDetails.Title = "Data Conflict";
+                problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.8";
+                problemDetails.Status = StatusCodes.Status409Conflict;
+                problemDetails.Detail = conflictException.Message;
+            break;
+
+            // Add your exception here:
+
+            ///
+            
+            default:
+                problemDetails.Title = "Internal Server Error";
+                problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1";
+                problemDetails.Status = StatusCodes.Status500InternalServerError;
+                problemDetails.Detail = "Internal Server Error";
+            break;
+        }
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
