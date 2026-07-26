@@ -10,6 +10,9 @@ public interface IUserRepository
     // Get User by Email
     Task<User?> GetByEmailAsync(string email);
 
+    // Get User by Username
+    Task<User?> GetByUsernameAsync(string username);
+
     // Get All Users
     Task<IEnumerable<User>> GetAllAsync();
 
