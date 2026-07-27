@@ -1,7 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Columbina.Application.Common.Interfaces.Authentication;
+using Columbina.Application.Common.Models;
 using Columbina.Domain.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -17,8 +19,9 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         _jwtSettings = jwtOptions.Value;
     }
 
-    public string GenerateToken(User user)
+    public AuthResult GenerateToken(User user)
     {
+        // === Create Access Token
         // Registered JWT Claims
         var claims = new List<Claim>
         {
@@ -43,6 +46,18 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             signingCredentials: credentials
         );
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+        // === Create Refresh Token
+        var randomNumber = new byte[32];
+        using var rng = RandomNumberGenerator.Create();
+        rng.GetBytes(randomNumber);
+
+        var refreshToken = Convert.ToBase64String(randomNumber);
+
+        return new AuthResult(
+            AccessToken: accessToken,
+            RefreshToken: refreshToken
+        );
     }
 }
