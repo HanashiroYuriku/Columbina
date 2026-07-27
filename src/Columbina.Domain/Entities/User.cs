@@ -27,4 +27,16 @@ public class User : BaseEntity
         PasswordHash = passwordHash;
         Role = role;
     }
+
+    public void UpdateRefreshToken(string token, DateTime expTime)
+    {
+        RefreshToken = token;
+        RefreshTokenExpiryTime = expTime;
+    }
+
+    public void RevokeRefreshToken()
+    {
+        RefreshToken = null;
+        RefreshTokenExpiryTime = null;
+    }
 }
