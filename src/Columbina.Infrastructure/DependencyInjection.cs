@@ -32,6 +32,8 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         // register JWT Generator
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+        // register Unit of Work
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
