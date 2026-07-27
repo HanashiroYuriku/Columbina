@@ -3,42 +3,57 @@ using Columbina.Application;
 using Columbina.Infrastructure;
 using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
-
 // Setup Serilog Logging
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console().CreateLogger();
+    .WriteTo.Console().CreateBootstrapLogger();
 
-builder.Host.UseSerilog();
- 
-
-// Add layer services
-builder.Services.AddApplicationServices();
-builder.Services.AddInfrastructureServices(builder.Configuration);
-
-// Add API Services
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-// Add Global Exception Handler
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
-
-// Build builder
-var app = builder.Build();
-
-// Configure HTTP Pipeline
-app.UseExceptionHandler();
-
-if (app.Environment.IsDevelopment())
+try
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    Log.Information("[START] Start Columbina API");
+    var builder = WebApplication.CreateBuilder(args);
+    builder.Host.UseSerilog();
+
+    // Add layer services
+    builder.Services.AddApplicationServices();
+    builder.Services.AddInfrastructureServices(builder.Configuration);
+
+    // Add API Services
+    builder.Services.AddControllers();
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+
+    // Add Global Exception Handler
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddProblemDetails();
+
+    // Build builder
+    var app = builder.Build();
+
+    // Configure HTTP Pipeline
+    app.UseExceptionHandler();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    app.UseHttpsRedirection();
+    app.UseAuthorization();
+    app.MapControllers();
+
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        Log.Information("Columbina API is running on port: {Urls}", string.Join(", ", app.Urls));
+    });
+
+    app.Run();
 }
-
-app.UseHttpsRedirection();
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
+catch (Exception e)
+{
+    Log.Fatal("[ERROR] Failed to start server: {err}", e);
+}
+finally
+{
+    Log.CloseAndFlush();
+}
