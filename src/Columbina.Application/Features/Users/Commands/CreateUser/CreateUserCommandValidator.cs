@@ -7,6 +7,9 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
     public CreateUserCommandValidator(IUserRepository userRepository)
     {
+        // if a rule break, it wont continue
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
         // add your validator
         RuleFor(v => v.FullName)
             .NotEmpty().WithMessage("Full name is Required")
@@ -25,7 +28,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
             .NotEmpty().WithMessage("Username is Required")
             .MinimumLength(3).WithMessage("Username Minimum 3 Characters.")
             .MaximumLength(50).WithMessage("Username Maximum 50 Characters.")
-            .Matches(@"^[a-zA-Z0-9_.]+$")
+            .Matches(@"^[a-z._]+$").WithMessage("Username can only contains lower case, underscore, and dot")
             .MustAsync(async (username, CancellationToken) =>
             {
                 var existingUsername = await userRepository.GetByUsernameAsync(username);
