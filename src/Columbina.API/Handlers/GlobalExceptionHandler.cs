@@ -43,11 +43,18 @@ public class GlobalExceptionHandler : IExceptionHandler
                     );
             break;
 
-            case ConflictException conflictException:
+            case ConflictException ex:
                 problemDetails.Title = "Data Conflict";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.8";
                 problemDetails.Status = StatusCodes.Status409Conflict;
-                problemDetails.Detail = conflictException.Message;
+                problemDetails.Detail = ex.Message;
+            break;
+
+            case UnauthorizedException ex:
+                problemDetails.Title = "Unauthorized";
+                problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7235#section-3.1";
+                problemDetails.Status = StatusCodes.Status401Unauthorized;
+                problemDetails.Detail = ex.Message;
             break;
 
             // Add your exception here:
