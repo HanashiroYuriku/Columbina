@@ -11,6 +11,10 @@ public class User : BaseEntity
     public string PasswordHash { get; set; } = string.Empty;
     public string Role { get; set; } = "User";
 
+    // Auth
+    public string? RefreshToken { get; set; }
+    public DateTime? RefreshTokenExpiryTime { get; set; }
+
     // Empty Constructor for Entity Framework Core
     protected User(){}
 
