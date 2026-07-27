@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Columbina.Api.Handlers;
 using Columbina.Application;
 using Columbina.Infrastructure;
@@ -18,9 +19,16 @@ try
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
     // Add API Services
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(opt =>
+        {
+            // Make sure will return json with camel case format
+            opt.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+            opt.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        });
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
+    builder.Services.AddHealthChecks();
 
     // Add Global Exception Handler
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -41,6 +49,7 @@ try
     app.UseHttpsRedirection();
     app.UseAuthorization();
     app.MapControllers();
+    app.MapHealthChecks("/health");
 
     app.Lifetime.ApplicationStarted.Register(() =>
     {
