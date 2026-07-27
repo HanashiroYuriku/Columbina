@@ -15,6 +15,8 @@ public static class DependencyInjection
         {
             config.RegisterServicesFromAssembly(assembly);
 
+            // register logging
+            config.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>)); //logging first, then validation
             // register validation behavior as pipeline
             config.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         });
