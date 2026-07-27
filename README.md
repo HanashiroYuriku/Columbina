@@ -14,7 +14,7 @@ Columbina/
     │   │
     │   ├── Columbina.Application/                   # [Application Layer: Use Cases (CQRS & Vertical Slicing)]
     │   │   ├── Common/                              
-    │   │   │   ├── Behaviors/                       # MediatR Pipeline Behaviors (e.g., ValidationBehavior, LoggingBehavior)
+    │   │   │   ├── Behaviors/                       # ValidationBehavior, LoggingBehavior, etc.
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
     │   │   │   │   ├── Caching/                     # ICacheService.cs
@@ -33,7 +33,7 @@ Columbina/
     │   │   │               ├── GetAllUsersQuery.cs
     │   │   │               └── GetAllUsersQueryHandler.cs
     │   │   │
-    │   │   └── DependencyInjection.cs               # MediatR & FluentValidation Service Registration
+    │   │   └── DependencyInjection.cs               # FluentValidation Service Registration
     │   │
     │   ├── Columbina.Infrastructure/                # [Infrastructure Layer: External Services, Database, & Tools]
     │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs
@@ -67,9 +67,9 @@ Columbina/
 ## Core Features
 - Architecture: Clean Architecture + Vertical Slice Architecture (feature-based).
 
-- CQRS: MediatR (Separation of Commands and Queries).
+- CQRS: Custom Mediator (Separation of Commands and Queries).
 
-- Validation: FluentValidation integrated with MediatR Pipeline Behaviors.
+- Validation: FluentValidation integrated with Custom Mediator Pipeline Behaviors.
 
 - Error Handling: International standard Global Exception Handler (RFC 7807 / Problem Details).
 
@@ -92,7 +92,7 @@ Columbina/
 
 - Creating Commands, Handlers, and Validators.
 
-- Registering MediatR and FluentValidation in DI.
+- Registering FluentValidation in DI.
 
 ### 4. Infrastructure Setup (Database):
 
@@ -114,7 +114,6 @@ Columbina/
 ### 1. Package Installation (Application Layer):
 ```bash
 cd src/Columbina.Application
-dotnet add package MediatR
 dotnet add package FluentValidation.DependencyInjectionExtensions
 ```
 
