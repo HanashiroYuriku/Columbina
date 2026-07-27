@@ -1,18 +1,19 @@
+using System.Text.Json;
+using Cortex.Mediator.Commands;
 using FluentValidation;
-using MediatR;
 
 namespace Columbina.Application.Common.Behaviors;
 
-public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : IRequest<TResponse>
+public class ValidationBehavior<TCommand, TResponse> : ICommandPipelineBehavior<TCommand, TResponse> where TCommand : ICommand<TResponse>
 {
-    private readonly IEnumerable<IValidator<TRequest>> _validators;
+    private readonly IEnumerable<IValidator<TCommand>> _validators;
 
-    public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
+    public ValidationBehavior(IEnumerable<IValidator<TCommand>> validators)
     {
         _validators = validators;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TCommand request, CommandHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         // if have no validator -> continue to handler
         if (!_validators.Any())
@@ -20,7 +21,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
             return await next();
         }
 
-        var context = new ValidationContext<TRequest>(request);
+        var context = new ValidationContext<TCommand>(request);
 
         // run all validattor
         var validationResults = await Task.WhenAll(
@@ -32,6 +33,12 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
             .SelectMany(r => r.Errors)
             .Where(f => f != null)
             .ToList();
+
+        // set to camel case
+        foreach (var failure in failures)
+        {
+            failure.PropertyName = JsonNamingPolicy.CamelCase.ConvertName(failure.PropertyName);
+        }
 
         // throw if error
         if (failures.Count != 0)
