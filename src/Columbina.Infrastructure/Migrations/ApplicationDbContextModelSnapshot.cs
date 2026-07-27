@@ -52,7 +52,7 @@ namespace Columbina.Infrastructure.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("RefreshToken")
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<DateTime?>("RefreshTokenExpiryTime")
                         .HasColumnType("datetime(6)");
@@ -75,6 +75,9 @@ namespace Columbina.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("RefreshToken")
                         .IsUnique();
 
                     b.HasIndex("Username")
