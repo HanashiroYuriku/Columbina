@@ -2,11 +2,11 @@ using Columbina.Application.Common.Interfaces.Authentication;
 using Columbina.Application.Common.Interfaces.Repositories;
 using Columbina.Application.Common.Models;
 using Columbina.Domain.Entities;
-using MediatR;
+using Cortex.Mediator.Commands;
 
 namespace Columbina.Application.Features.Users.Commands.CreateUser;
 
-public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiResponse<Guid>>
+public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, ApiResponse<Guid>>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
