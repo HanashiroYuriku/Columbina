@@ -1,5 +1,6 @@
 using Columbina.Application.Common.Interfaces.Repositories;
 using Columbina.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Columbina.Infrastructure.Data.Repositories;
 
@@ -26,14 +27,16 @@ public class UserRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public Task<User?> GetByEmailAsync(string email)
+    public async Task<User?> GetByEmailAsync(string email)
     {
-        throw new NotImplementedException();
+        return await _context.Users
+        .FirstOrDefaultAsync(u => u.Email == email);
     }
 
-    public Task<User?> GetByUsernameAsync(string username)
+    public async Task<User?> GetByUsernameAsync(string username)
     {
-        throw new NotImplementedException();
+        return await _context.Users
+            .FirstOrDefaultAsync(u => u.Username == username);
     }
 
     public Task<IEnumerable<User>> GetAllAsync()
