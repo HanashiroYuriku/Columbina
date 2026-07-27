@@ -14,7 +14,7 @@ Columbina/
     │   │
     │   ├── Columbina.Application/                   # [Application Layer: Use Cases (CQRS & Vertical Slicing)]
     │   │   ├── Common/                              
-    │   │   │   ├── Behaviors/                       # ValidationBehavior, LoggingBehavior, etc.
+    │   │   │   ├── Behaviors/                       # Cortex.Mediator Pipeline Behaviors (e.g., ValidationBehavior, LoggingBehavior)
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
     │   │   │   │   ├── Caching/                     # ICacheService.cs
@@ -33,7 +33,7 @@ Columbina/
     │   │   │               ├── GetAllUsersQuery.cs
     │   │   │               └── GetAllUsersQueryHandler.cs
     │   │   │
-    │   │   └── DependencyInjection.cs               # FluentValidation Service Registration
+    │   │   └── DependencyInjection.cs               # Cortex.Mediator & FluentValidation Service Registration
     │   │
     │   ├── Columbina.Infrastructure/                # [Infrastructure Layer: External Services, Database, & Tools]
     │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs
@@ -67,9 +67,9 @@ Columbina/
 ## Core Features
 - Architecture: Clean Architecture + Vertical Slice Architecture (feature-based).
 
-- CQRS: Custom Mediator (Separation of Commands and Queries).
+- CQRS: Cortex.Mediator (Separation of Commands and Queries).
 
-- Validation: FluentValidation integrated with Custom Mediator Pipeline Behaviors.
+- Validation: FluentValidation integrated with Cortex.Mediator Pipeline Behaviors.
 
 - Error Handling: International standard Global Exception Handler (RFC 7807 / Problem Details).
 
@@ -79,7 +79,7 @@ Columbina/
 
 - Security: Hashing using BCrypt.Net-Next.
 
-- Logging (Upcoming): Global Serilog + MediatR Logging Behavior.
+- Logging (Upcoming): Global Serilog + Cortex.Mediator Logging Behavior.
 
 ## Execution Roadmap
 ### 1. Legacy Architecture Cleanup: Removing traditional, centralized Services and DTOs patterns.
@@ -92,7 +92,7 @@ Columbina/
 
 - Creating Commands, Handlers, and Validators.
 
-- Registering FluentValidation in DI.
+- Registering Cortex.Mediator and FluentValidation in DI.
 
 ### 4. Infrastructure Setup (Database):
 
@@ -114,6 +114,7 @@ Columbina/
 ### 1. Package Installation (Application Layer):
 ```bash
 cd src/Columbina.Application
+dotnet add package Cortex.Mediator
 dotnet add package FluentValidation.DependencyInjectionExtensions
 ```
 
