@@ -1,5 +1,5 @@
 using Columbina.Application.Features.Users.Commands.CreateUser;
-using MediatR;
+using Cortex.Mediator;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Columbina.Api.Controllers.v1;
@@ -9,17 +9,17 @@ namespace Columbina.Api.Controllers.v1;
 public class UserController : ControllerBase
 {
     // Inject MediatR
-    private readonly ISender _sender;
+    private readonly IMediator _mediator;
 
-    public UserController(ISender sender)
+    public UserController(IMediator mediator)
     {
-        _sender = sender;
+        _mediator = mediator;
     }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
     {
-        var result = await _sender.Send(command);
+        var result = await _mediator.SendAsync(command);
         return Ok(result);
     }
 }
