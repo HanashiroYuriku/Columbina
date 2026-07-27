@@ -28,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, BycryptPasswordHasher>();
         // register user repository
         services.AddScoped<IUserRepository, UserRepository>();
+        // register JWT Settings
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        // register JWT Generator
+        services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
         return services;
     }
