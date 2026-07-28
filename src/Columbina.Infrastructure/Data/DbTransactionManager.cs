@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Columbina.Infrastructure.Data;
 
-public class UnitOfWork : IUnitOfWork, IDisposable
+public class DbTransactionManager : IDbTransactionManager, IDisposable
 {
     private readonly ApplicationDbContext _ctx;
     private IDbContextTransaction? _tx;
 
-    public UnitOfWork(ApplicationDbContext ctx)
+    public DbTransactionManager(ApplicationDbContext ctx)
     {
         _ctx = ctx;
     }

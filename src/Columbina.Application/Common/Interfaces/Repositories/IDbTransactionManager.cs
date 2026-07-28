@@ -1,6 +1,6 @@
 namespace Columbina.Application.Common.Interfaces.Repositories;
 
-public interface IUnitOfWork
+public interface IDbTransactionManager
 {
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task BeginTransactionAsync(CancellationToken cancellationToken = default);
