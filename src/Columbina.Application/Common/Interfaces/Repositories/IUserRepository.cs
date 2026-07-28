@@ -5,7 +5,7 @@ namespace Columbina.Application.Common.Interfaces.Repositories;
 public interface IUserRepository
 {
     // Get User by ID
-    Task<User?> GetByIdAsync(Guid id);
+    Task<User?> GetByIdAsync(Guid id, bool trackChanges);
 
     // Get User by Email
     Task<User?> GetByEmailAsync(string email);
