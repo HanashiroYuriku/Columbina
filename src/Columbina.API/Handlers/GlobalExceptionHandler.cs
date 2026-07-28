@@ -57,7 +57,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Detail = ex.Message;
             break;
 
-            // Add your exception here:
+            // Add your custom exception here:
 
             ///
             
