@@ -29,7 +29,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
             .MinimumLength(3).WithMessage("Username Minimum 3 Characters.")
             .MaximumLength(50).WithMessage("Username Maximum 50 Characters.")
             .Matches(@"^[a-z._]+$").WithMessage("Username can only contains lower case, underscore, and dot")
-            .MustAsync(async (username, CancellationToken) =>
+            .MustAsync(async (username, cancellationToken) =>
             {
                 var existingUsername = await userRepository.GetByUsernameAsync(username);
                 return existingUsername == null;
@@ -38,5 +38,8 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
         RuleFor(v => v.Password)
             .NotEmpty().WithMessage("Password is Required")
             .MinimumLength(8).WithMessage("Password Miminum 8 Characters");
+
+        RuleFor(v => v.Role)
+            .IsInEnum().WithMessage("Role Invalid");
     }
 }
