@@ -5,23 +5,23 @@ namespace Columbina.Application.Common.Interfaces.Repositories;
 public interface IUserRepository
 {
     // Get User by ID
-    Task<User?> GetByIdAsync(Guid id, bool trackChanges);
+    Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken, bool trackChanges);
 
     // Get User by Email
-    Task<User?> GetByEmailAsync(string email);
+    Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken);
 
     // Get User by Username
-    Task<User?> GetByUsernameAsync(string username);
+    Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken);
 
     // Get All Users
-    Task<IEnumerable<User>> GetAllAsync();
+    Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken);
 
     // Add new User
-    Task AddAsync(User user);
+    Task AddAsync(User user, CancellationToken cancellationToken);
 
     // Update a spesific User
-    Task UpdateAsync(User user);
+    Task UpdateAsync(User user, CancellationToken cancellationToken);
 
     // Delete a User
-    Task DeleteAsync(User user);
+    Task DeleteAsync(User user, CancellationToken cancellationToken);
 }
