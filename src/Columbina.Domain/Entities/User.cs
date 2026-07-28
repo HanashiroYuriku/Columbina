@@ -1,4 +1,5 @@
 using Columbina.Domain.Common;
+using Columbina.Domain.Enums;
 
 namespace Columbina.Domain.Entities;
 
@@ -9,7 +10,7 @@ public class User : BaseEntity
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
-    public string Role { get; set; } = "User";
+    public RoleEnum Role { get; set; }
 
     // Auth
     public string? RefreshToken { get; set; }
@@ -19,7 +20,7 @@ public class User : BaseEntity
     protected User(){}
 
     // Constructor for create new User
-    public User(string fullName, string username, string email, string passwordHash, string role)
+    public User(string fullName, string username, string email, string passwordHash, RoleEnum role)
     {
         FullName = fullName;
         Username = username;
