@@ -22,7 +22,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, ApiRe
         // hashing user's password
         var passwordHash = _passwordHasher.HashPassword(request.Password);
         // make new user's object
-        var newUser = new User(request.FullName, request.Username, request.Email, passwordHash, "User");
+        var newUser = new User(request.FullName, request.Username, request.Email, passwordHash, request.Role);
 
         // call save user func via repository
         await _userRepository.AddAsync(newUser);
