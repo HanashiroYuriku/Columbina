@@ -33,7 +33,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Title = "Validation Failed";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.1";
                 problemDetails.Status = StatusCodes.Status400BadRequest;
-                problemDetails.Detail = "Validation failed on Some Field";
+                problemDetails.Detail = "One or more validation errors occurred";
 
                 problemDetails.Extensions["errors"] = validationException.Errors
                     .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
@@ -54,6 +54,13 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Title = "Unauthorized";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7235#section-3.1";
                 problemDetails.Status = StatusCodes.Status401Unauthorized;
+                problemDetails.Detail = ex.Message;
+            break;
+
+            case NotFoundException ex:
+                problemDetails.Title = "Data Not Found";
+                problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.4";
+                problemDetails.Status = StatusCodes.Status404NotFound;
                 problemDetails.Detail = ex.Message;
             break;
 
