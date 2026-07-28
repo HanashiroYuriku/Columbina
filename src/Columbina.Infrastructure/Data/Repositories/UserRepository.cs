@@ -15,16 +15,20 @@ public class UserRepository : IUserRepository
 
     public async Task AddAsync(User user)
     {
-        //  add user
+        // add user
         await _context.Users.AddAsync(user);
         // save to database
         await _context.SaveChangesAsync();
     }
 
     // not implement yet
-    public Task<User?> GetByIdAsync(Guid id)
+    public async Task<User?> GetByIdAsync(Guid id, bool trackChanges = true)
     {
-        throw new NotImplementedException();
+        var query = _context.Users.AsQueryable();
+
+        if (!trackChanges) query = query.AsNoTracking();
+
+        return await query.FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public async Task<User?> GetByEmailAsync(string email)
@@ -44,9 +48,10 @@ public class UserRepository : IUserRepository
         throw new NotImplementedException();
     }
 
-    public Task UpdateAsync(User user)
+    public async Task UpdateAsync(User user)
     {
-        throw new NotImplementedException();
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
     }
 
     public Task DeleteAsync(User user)
