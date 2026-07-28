@@ -28,7 +28,8 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-            new Claim(ClaimTypes.Role, user.Role)
+            new Claim(ClaimTypes.Role, user.Role.ToString()),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
         // Encode Secret Key
@@ -49,11 +50,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
 
         // === Create Refresh Token
-        var randomNumber = new byte[32];
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(randomNumber);
-
-        var refreshToken = Convert.ToBase64String(randomNumber);
+        var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
         return new AuthResult(
             AccessToken: accessToken,
