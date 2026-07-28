@@ -1,6 +1,7 @@
 using Columbina.Application.Features.Users.Commands;
 using Columbina.Application.Features.Users.Queries;
 using Cortex.Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Columbina.Api.Controllers.v1;
@@ -18,6 +19,7 @@ public class UserController : ControllerBase
     }
 
     // This end point isn't register for user
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
     {
@@ -25,6 +27,7 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = result.Data }, result);
     }
 
+    [Authorize]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
