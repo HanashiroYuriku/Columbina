@@ -8,7 +8,7 @@ namespace Columbina.Api.Controllers.v1;
 [Route("api/v1/[controller]")]
 public class UserController : ControllerBase
 {
-    // Inject MediatR
+    // Inject Mediator
     private readonly IMediator _mediator;
 
     public UserController(IMediator mediator)
@@ -16,6 +16,7 @@ public class UserController : ControllerBase
         _mediator = mediator;
     }
 
+    // This end point isn't register user
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
     {
