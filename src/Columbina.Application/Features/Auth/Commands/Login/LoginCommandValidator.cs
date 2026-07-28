@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Columbina.Application.Features.Users.Commands.Login;
+namespace Columbina.Application.Features.Auth.Commands.Login;
 
 public class LoginCommandValidator : AbstractValidator<LoginCommand>
 {
