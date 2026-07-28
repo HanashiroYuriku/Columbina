@@ -1,4 +1,5 @@
-using Columbina.Application.Features.Users.Commands.CreateUser;
+using Columbina.Application.Features.Users.Commands;
+using Columbina.Application.Features.Users.Queries;
 using Cortex.Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,11 +17,21 @@ public class UserController : ControllerBase
         _mediator = mediator;
     }
 
-    // This end point isn't register user
+    // This end point isn't register for user
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
     {
         var result = await _mediator.SendAsync(command);
+        return CreatedAtAction(nameof(GetById), new { id = result.Data }, result);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    {
+        var query = new GetUserByIdQuery(id);
+        
+        var result = await _mediator.QueryAsync(query, ct);
+
         return Ok(result);
     }
 }
