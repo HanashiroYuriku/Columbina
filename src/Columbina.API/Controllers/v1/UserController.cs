@@ -1,5 +1,6 @@
 using Columbina.Application.Features.Users.Commands;
 using Columbina.Application.Features.Users.Queries;
+using Columbina.Domain.Enums;
 using Cortex.Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,13 +22,13 @@ public class UserController : ControllerBase
     // This end point isn't register for user
     [Authorize]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
+    public async Task<IActionResult> Create([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
     {
-        var result = await _mediator.SendAsync(command);
+        var result = await _mediator.SendAsync(command, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = result }, result);
     }
 
-    [Authorize]
+    [Authorize(Roles = nameof(RoleEnum.Admin))]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
