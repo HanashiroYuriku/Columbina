@@ -6,8 +6,6 @@ using Columbina.Api.Handlers;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
 using Columbina.Infrastructure;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
 // Setup Serilog Logging
@@ -49,6 +47,8 @@ try
     builder.Services.AddSingleton<JwtMiddleware>();
     builder.Services.AddJwtAuthentication(builder.Configuration);
 
+    builder.Services.AddCorsConfiguration(builder.Configuration);
+
     // Build builder
     var app = builder.Build();
 
@@ -64,6 +64,8 @@ try
     {
         app.UseHttpsRedirection();
     }
+
+    app.UseCors(CorsSetup.PolicyName);
 
     app.UseAuthentication();
     app.UseMiddleware<RequestLoggingMiddleware>();
