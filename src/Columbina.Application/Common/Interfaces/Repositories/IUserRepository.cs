@@ -13,6 +13,9 @@ public interface IUserRepository
     // Get User by Username
     Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken);
 
+    // Get User by Refresh 
+    Task<User?> GetUserByRefreshToken(string refreshToken, CancellationToken cancellationToken);
+
     // Get All Users
     Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken);
 
