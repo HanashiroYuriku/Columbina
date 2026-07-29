@@ -43,6 +43,11 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.Username == username, cancellationToken);
     }
 
+    public async Task<User?> GetUserByRefreshToken(string refreshToken, CancellationToken cancellationToken)
+    {
+        return await _context.Users.FirstOrDefaultAsync(u => u.RefreshToken == refreshToken, cancellationToken);
+    }
+
     public Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
