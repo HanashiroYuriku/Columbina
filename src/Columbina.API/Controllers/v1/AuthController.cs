@@ -1,4 +1,4 @@
-using Columbina.Application.Features.Auth.Commands.Login;
+using Columbina.Application.Features.Auth.Commands;
 using Cortex.Mediator;
 using Microsoft.AspNetCore.Mvc;
 
