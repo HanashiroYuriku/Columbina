@@ -5,12 +5,6 @@ using Cortex.Mediator.Queries;
 
 namespace Columbina.Application.Features.Users.Queries;
 
-// Query
-// IRequest indicates this is a message for Cortex Mediator
-// ApiResponse<GetUserByIdResponse> is the expected response
-public record GetUserByIdQuery(Guid Id) : IQuery<ApiResponse<GetUserByIdResponse>>;
-
-
 // DTO - Represent Response
 public record GetUserByIdResponse(
     Guid Id,
@@ -20,9 +14,13 @@ public record GetUserByIdResponse(
     string Role
 );
 
+// Query
+// IRequest indicates this is a message for Cortex Mediator
+// ApiResponse<GetUserByIdResponse> is the expected response
+public record GetUserByIdQuery(Guid Id) : IQuery<GetUserByIdResponse>;
 
 // Handler
-public class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, ApiResponse<GetUserByIdResponse>>
+public class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, GetUserByIdResponse>
 {
     private readonly IUserRepository _userRepository;
 
@@ -31,7 +29,7 @@ public class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, ApiRespon
         _userRepository = userRepository;
     }
 
-    public async Task<ApiResponse<GetUserByIdResponse>> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
+    public async Task<GetUserByIdResponse> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken, trackChanges: false);
 
@@ -48,6 +46,6 @@ public class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, ApiRespon
             user.Role.ToString()
         );
 
-        return ApiResponse<GetUserByIdResponse>.SuccessResult(userResponse, "User retrieved successfully.");
+        return userResponse;
     }
 }
