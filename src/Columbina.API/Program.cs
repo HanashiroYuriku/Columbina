@@ -46,28 +46,8 @@ try
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
 
-    builder.Services.AddHealthChecks();
-
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(opt =>
-        {
-            opt.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
-                ValidAudience = builder.Configuration["JwtSettings:Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Secret"]!)
-                )
-            };
-            opt.EventsType = typeof(JwtMiddleware);
-        }
-    );
-
     builder.Services.AddSingleton<JwtMiddleware>();
+    builder.Services.AddJwtAuthentication(builder.Configuration);
 
     // Build builder
     var app = builder.Build();
@@ -80,12 +60,14 @@ try
         app.UseSwagger();
         app.UseSwaggerUI();
     }
-
-    app.UseHttpsRedirection();
+    else
+    {
+        app.UseHttpsRedirection();
+    }
 
     app.UseAuthentication();
-    app.UseAuthorization();
     app.UseMiddleware<RequestLoggingMiddleware>();
+    app.UseAuthorization();
     
     app.MapControllers();
     app.MapHealthChecks("/api/health");
