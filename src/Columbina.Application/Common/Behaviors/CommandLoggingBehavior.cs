@@ -17,7 +17,6 @@ public class CommandLoggingBehavior<TCommand, TResponse> : ICommandPipelineBehav
     {
         var requestName = typeof(TCommand).Name;
 
-        _logger.LogInformation($"[START] Execution Request {requestName}");
         var timer = Stopwatch.StartNew();
 
         try
@@ -25,13 +24,13 @@ public class CommandLoggingBehavior<TCommand, TResponse> : ICommandPipelineBehav
             var response = await next();
 
             timer.Stop();
-            _logger.LogInformation($"[END] Execution Request {requestName} Ended in {timer.ElapsedMilliseconds} ms");
+            _logger.LogInformation("[END] Execution Request {RequestName} Ended in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
 
             return response;
         }catch (Exception e)
         {
             timer.Stop();
-            _logger.LogError(e, $"[ERROR] {requestName} Failed in {timer.ElapsedMilliseconds} ms");
+            _logger.LogError(e, "[ERROR] {RequestName} Failed in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
             throw;
         }
     }
