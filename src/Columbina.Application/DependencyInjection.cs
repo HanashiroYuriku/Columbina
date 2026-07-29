@@ -1,6 +1,7 @@
 using Columbina.Application.Common.Behaviors;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
+using Cortex.Mediator.Queries;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,8 +19,12 @@ public static class DependencyInjection
         // register cortex
         services.AddCortexMediator(new[] { typeof(DependencyInjection) });
 
-        services.AddTransient(typeof(ICommandPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+        // logging command cortex
+        services.AddTransient(typeof(ICommandPipelineBehavior<,>), typeof(CommandLoggingBehavior<,>));
+        // validation command
         services.AddTransient(typeof(ICommandPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        // logging query cortex
+        services.AddTransient(typeof(IQueryPipelineBehavior<,>), typeof(QueryLoggingBehavior<,>));
         
         return services;
     }
