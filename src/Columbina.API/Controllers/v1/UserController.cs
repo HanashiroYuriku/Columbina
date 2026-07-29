@@ -24,7 +24,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command)
     {
         var result = await _mediator.SendAsync(command);
-        return CreatedAtAction(nameof(GetById), new { id = result.Data }, result);
+        return CreatedAtAction(nameof(GetById), new { id = result }, result);
     }
 
     [Authorize]
