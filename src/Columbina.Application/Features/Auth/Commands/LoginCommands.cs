@@ -1,6 +1,5 @@
 using Columbina.Application.Common.Interfaces.Authentication;
 using Columbina.Application.Common.Interfaces.Repositories;
-using Columbina.Application.Common.Models;
 using Columbina.Domain.Exceptions;
 using Cortex.Mediator.Commands;
 using FluentValidation;
