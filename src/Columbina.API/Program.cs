@@ -17,7 +17,11 @@ try
 {
     Log.Information("[START] Start Columbina API");
     var builder = WebApplication.CreateBuilder(args);
-    builder.Host.UseSerilog();
+
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
     // Add layer services
     builder.Services.AddApplicationServices();
@@ -80,6 +84,8 @@ try
 
     app.UseAuthentication();
     app.UseAuthorization();
+    app.UseMiddleware<RequestLoggingMiddleware>();
+    
     app.MapControllers();
     app.MapHealthChecks("/api/health");
 
