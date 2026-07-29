@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Columbina.Api.Extensions;
 using Columbina.Api.Handlers;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
@@ -38,7 +39,7 @@ try
             opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
     builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen();
+    builder.Services.AddSwaggerConfiguration();
     builder.Services.AddHealthChecks();
 
     // Add Global Exception Handler
