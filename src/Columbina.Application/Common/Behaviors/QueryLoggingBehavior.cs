@@ -1,0 +1,39 @@
+using System.Diagnostics;
+using Cortex.Mediator.Queries;
+using Microsoft.Extensions.Logging;
+
+namespace Columbina.Application.Common.Behaviors;
+
+public class QueryLoggingBehavior<TQuery, TResponse> : IQueryPipelineBehavior<TQuery, TResponse> where TQuery : IQuery<TResponse>
+{
+    private readonly ILogger<QueryLoggingBehavior<TQuery, TResponse>> _logger;
+
+    public QueryLoggingBehavior(ILogger<QueryLoggingBehavior<TQuery, TResponse>> logger)
+    {
+        _logger = logger;
+    }
+
+    public async Task<TResponse> Handle(TQuery request, QueryHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
+        var requestName = typeof(TQuery).Name;
+
+        _logger.LogInformation($"[START] Execution Request {requestName}");
+        var timer = Stopwatch.StartNew();
+
+        try
+        {
+            var response = await next();
+
+            timer.Stop();
+            _logger.LogInformation($"[END] Execution Request {requestName} Ended in {timer.ElapsedMilliseconds} ms");
+
+            return response;
+        }
+        catch (Exception e)
+        {
+            timer.Stop();
+            _logger.LogError(e, $"[ERROR] {requestName} Failed in {timer.ElapsedMilliseconds} ms");
+            throw;
+        }
+    }
+}
