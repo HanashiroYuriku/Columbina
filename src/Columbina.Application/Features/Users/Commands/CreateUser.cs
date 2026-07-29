@@ -8,14 +8,14 @@ using FluentValidation;
 
 namespace Columbina.Application.Features.Users.Commands;
 
-// Command and represent DTO
+// Command
 public record CreateUserCommand(
     string FullName, 
     string Username, 
     string Email, 
     string Password, 
     string Role
-) : ICommand<ApiResponse<Guid>>;
+) : ICommand<Guid>;
 
 
 // Validator field
@@ -23,8 +23,6 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
     public CreateUserCommandValidator(IUserRepository userRepository)
     {
-        RuleLevelCascadeMode = CascadeMode.Stop;
-
         RuleFor(v => v.FullName)
             .NotEmpty().WithMessage("Full name is Required")
             .MaximumLength(100).WithMessage("Maximum 100 Characters");
@@ -65,7 +63,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 }
 
 // Handler
-public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, ApiResponse<Guid>>
+public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
@@ -76,7 +74,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, ApiRe
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<ApiResponse<Guid>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
         // Hashing user's password
         var passwordHash = _passwordHasher.HashPassword(request.Password);
@@ -94,6 +92,6 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, ApiRe
         await _userRepository.AddAsync(newUser, cancellationToken);
 
         // Return success response
-        return ApiResponse<Guid>.SuccessResult(newUser.Id, "Success create new user");
+        return newUser.Id;
     }
 }
