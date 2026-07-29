@@ -2,10 +2,21 @@ using Columbina.Application.Common.Interfaces.Authentication;
 using Columbina.Application.Common.Interfaces.Repositories;
 using Columbina.Domain.Exceptions;
 using Cortex.Mediator.Commands;
+using FluentValidation;
 
 namespace Columbina.Application.Features.Auth.Commands;
 
 public record RefreshTokenCommand(string RefreshToken) : ICommand<AuthResult>;
+
+public class RequestTokenValidator : AbstractValidator<RefreshTokenCommand>
+{
+    public RequestTokenValidator()
+    {
+        RuleFor(v => v.RefreshToken)
+            .NotEmpty().WithMessage("Refresh Token is Empty");
+    }
+}
+
 
 public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, AuthResult>
 {
@@ -29,6 +40,7 @@ public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, AuthResu
         {
             throw new UnauthorizedException("Expired Refresh Token");
         }
+        Console.WriteLine($"============== Handler/Service {user.RefreshToken}");
 
         var authResult = _jwtTokenGenerator.GenerateToken(user);
 
