@@ -19,7 +19,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         CancellationToken cancellationToken
     )
     {
-        _logger.LogError(exception, "Exception occured: {message}", exception.Message);
+        _logger.LogError(exception, $"Exception occured: {exception.Message}");
 
         var problemDetails = new ProblemDetails
         {
