@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Columbina.Application.Common.Interfaces.Authentication;
-using Columbina.Application.Common.Models;
+using Columbina.Application.Features.Auth.Commands;
 using Columbina.Domain.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
