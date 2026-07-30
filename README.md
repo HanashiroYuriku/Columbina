@@ -143,16 +143,16 @@ dotnet restore
 Use the following command to start the server.
 ```bash
 dotnet run
-# Your server will run on port: 5173
+# Your server will run on port: 5098
 ```
 ### 5. Healty Check 
 You can check your *server* and *database* health by accessing:
 ```
-GET http://localhost:5173/health
+GET http://localhost:5098/health
 ```
 
 ### 6. Access Swagger
-Check your documentation on Swagger by following`http://localhost:5173/swagger`
+Check your documentation on Swagger by following`http://localhost:5098/swagger`
 
 ### Other CLI Commands
 #### Database Migrations (Must be run from the Root Project):
