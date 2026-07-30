@@ -38,42 +38,42 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Extensions["errors"] = validationException.Errors
                     .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
                     .ToDictionary(
-                        failureGroup => failureGroup.Key, 
+                        failureGroup => failureGroup.Key,
                         failureGroup => failureGroup.ToArray()
                     );
-            break;
+                break;
 
             case ConflictException ex:
                 problemDetails.Title = "Data Conflict";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.8";
                 problemDetails.Status = StatusCodes.Status409Conflict;
                 problemDetails.Detail = ex.Message;
-            break;
+                break;
 
             case UnauthorizedException ex:
                 problemDetails.Title = "Unauthorized";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7235#section-3.1";
                 problemDetails.Status = StatusCodes.Status401Unauthorized;
                 problemDetails.Detail = ex.Message;
-            break;
+                break;
 
             case NotFoundException ex:
                 problemDetails.Title = "Data Not Found";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.4";
                 problemDetails.Status = StatusCodes.Status404NotFound;
                 problemDetails.Detail = ex.Message;
-            break;
+                break;
 
             // Add your custom exception here:
 
             ///
-            
+
             default:
                 problemDetails.Title = "Internal Server Error";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1";
                 problemDetails.Status = StatusCodes.Status500InternalServerError;
                 problemDetails.Detail = "Internal Server Error";
-            break;
+                break;
         }
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;
