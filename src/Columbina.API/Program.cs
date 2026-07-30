@@ -53,7 +53,7 @@ try
     app.UseAuthentication();
     app.UseMiddleware<RequestLoggingMiddleware>();
     app.UseAuthorization();
-    
+
     app.MapControllers();
     app.MapHealthChecks("/api/health", new HealthCheckOptions
     {
