@@ -5,6 +5,8 @@ using Columbina.Api.Handlers;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
 using Columbina.Infrastructure;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Setup Serilog Logging
@@ -15,6 +17,7 @@ try
 {
     Log.Information("[START] Start Columbina API");
     var builder = WebApplication.CreateBuilder(args);
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
     // Serilog Extension
     builder.AddSerilogConfiguration();
@@ -36,7 +39,8 @@ try
         });
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerConfiguration();
-    builder.Services.AddHealthChecks();
+    builder.Services.AddHealthChecks()
+        .AddMySql(connectionString!, name: "database");
 
     // Add Global Exception Handler
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -70,7 +74,10 @@ try
     app.UseAuthorization();
     
     app.MapControllers();
-    app.MapHealthChecks("/api/health");
+    app.MapHealthChecks("/api/health", new HealthCheckOptions
+    {
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    });
 
     app.Lifetime.ApplicationStarted.Register(() =>
     {
