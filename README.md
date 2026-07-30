@@ -28,9 +28,9 @@ Columbina/
     │   │   │       └── Commands/                    # Login and Refresh Token                            
     │   │   │   └── Users/                           # All Use Cases related to Users
     │   │   │       ├── Commands/                    # Request DTO / Command Object, Business logic handler, Command FluentValidation rules
-    │   │   │       │   └── CreateUser.cs            # Example for Commands
+    │   │   │       │   └── CreateUser.cs            # e.g., for Commands
     │   │   │       └── Queries/                     # Response DTO / Query Object, Business logic handler              
-    │   │   │           └── GetUserById              # Example for Queries
+    │   │   │           └── GetUserById              # e.g., for Queries
     │   │   │
     │   │   ├── DependencyInjection.cs               # Cortex.Mediator & FluentValidation Service Registration
     │   │   └── Columbina.Application.csproj
@@ -86,7 +86,7 @@ Columbina/
 
 - Security: Hashing using BCrypt.Net-Next.
 
-- Logging (Upcoming): Global Serilog + Cortex.Mediator Logging Behavior.
+- Logging (Upcoming): Request Logging, Command and Query Logging Behavior.
 
 ## Execution Roadmap
 ### 1. Legacy Architecture Cleanup: Removing traditional, centralized Services and DTOs patterns.
