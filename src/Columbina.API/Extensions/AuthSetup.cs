@@ -24,7 +24,7 @@ public static class AuthSetup
                         Encoding.UTF8.GetBytes(configuration["JwtSettings:Secret"]!)
                     )
                 };
-                
+
                 opt.EventsType = typeof(JwtMiddleware);
             });
 
