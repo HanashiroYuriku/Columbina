@@ -50,7 +50,7 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, AuthResult>
     public async Task<AuthResult> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         // find user by email
-        var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
+        var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken, trackChanges: true);
 
         if (user is null || !_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {
@@ -63,7 +63,7 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, AuthResult>
 
         user.UpdateRefreshToken(authResult.RefreshToken, refreshTokenExipryTime);
 
-        await _userRepository.UpdateAsync(user, cancellationToken);
+        _userRepository.Update(user);
         await _dbTxManager.SaveChangesAsync(cancellationToken);
 
         return authResult;
