@@ -33,9 +33,9 @@ public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, AuthResu
 
     public async Task<AuthResult> Handle(RefreshTokenCommand command, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetUserByRefreshToken(command.RefreshToken, cancellationToken, trackChanges: true) 
+        var user = await _userRepository.GetUserByRefreshToken(command.RefreshToken, cancellationToken, trackChanges: true)
             ?? throw new UnauthorizedException("Invalid Refresh Token");
-        
+
         if (DateTime.UtcNow > user.RefreshTokenExpiryTime)
         {
             throw new UnauthorizedException("Expired Refresh Token");
