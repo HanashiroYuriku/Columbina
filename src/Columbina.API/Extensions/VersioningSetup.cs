@@ -2,7 +2,7 @@ using Asp.Versioning;
 
 namespace Columbina.Api.Extensions;
 
-public static class VersioningExtensions
+public static class VersioningSetup
 {
     public static IServiceCollection AddVersioningConfiguration(this IServiceCollection services)
     {
