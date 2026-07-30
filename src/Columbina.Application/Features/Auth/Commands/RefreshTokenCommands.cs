@@ -40,7 +40,6 @@ public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, AuthResu
         {
             throw new UnauthorizedException("Expired Refresh Token");
         }
-        Console.WriteLine($"============== Handler/Service {user.RefreshToken}");
 
         var authResult = _jwtTokenGenerator.GenerateToken(user);
 
