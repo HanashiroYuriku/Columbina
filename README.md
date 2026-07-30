@@ -7,10 +7,10 @@ Columbina/
     ├── src/
     │   │
     │   ├── Columbina.Domain/                        # [Domain Layer]
-    │   │   ├── Common/                              # BaseEntity.cs, AuditableEntity.cs
+    │   │   ├── Common/                              # BaseEntity.cs (Now using Guid. You can change to UUIDNext, ULID or UUIDv7 [.NET 9+] to optimize performance)
     │   │   ├── Entities/                            # User.cs (Pure Domain/Database Models without dependencies)
     │   │   ├── Enums/                               # RoleEnum.cs
-    │   │   ├── Exceptions/                          # Domain-specific custom exceptions (e.g., DomainException.cs, NotFoundException.cs)
+    │   │   ├── Exceptions/                          # Domain-specific custom exceptions under ColumbinaException class(e.g., NotFoundException, UnauthorizedException)
     │   │   └── Columbina.Domain.csproj
     │   │
     │   ├── Columbina.Application/                   # [Application Layer: Use Cases (CQRS & Vertical Slicing)]
@@ -19,7 +19,7 @@ Columbina/
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
     │   │   │   │   ├── Caching/                     # ICacheService.cs
-    │   │   │   │   ├── ExternalServices/                     # External Services
+    │   │   │   │   ├── ExternalServices/            # External Services
     │   │   │   │   └── Repositories/                # IUserRepository.cs
     │   │   │   └── Models/                          # ApiResponse.cs, PaginatedList.cs
     │   │   │
@@ -86,7 +86,9 @@ Columbina/
 
 - Security: Hashing using BCrypt.Net-Next.
 
-- Logging (Upcoming): Request Logging, Command and Query Logging Behavior.
+- Logging: Request Logging, Command and Query Logging Behavior.
+
+- Upcoming: Unit Testing and Docker
 
 ## Execution Roadmap
 ### 1. Legacy Architecture Cleanup: Removing traditional, centralized Services and DTOs patterns.
