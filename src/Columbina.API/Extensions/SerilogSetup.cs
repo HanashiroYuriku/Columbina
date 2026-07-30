@@ -2,7 +2,7 @@ using Serilog;
 
 namespace Columbina.Api.Extensions;
 
-public static class SerilogExtensions
+public static class SerilogSetup
 {
     public static WebApplicationBuilder AddSerilogConfiguration(this WebApplicationBuilder builder)
     {
