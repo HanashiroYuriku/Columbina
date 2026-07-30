@@ -12,7 +12,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         var assembly = typeof(DependencyInjection).Assembly;
-        
+
         // register all validators from Fluent Validation automaticly
         services.AddValidatorsFromAssembly(assembly);
 
@@ -25,7 +25,7 @@ public static class DependencyInjection
         services.AddTransient(typeof(ICommandPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         // logging query cortex
         services.AddTransient(typeof(IQueryPipelineBehavior<,>), typeof(QueryLoggingBehavior<,>));
-        
+
         return services;
     }
 }
