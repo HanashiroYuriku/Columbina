@@ -21,7 +21,7 @@ public class UserController : ControllerBase
         _mediator = mediator;
     }
 
-    // This end point isn't register for user
+    // This end point isn't self register for user
     [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
