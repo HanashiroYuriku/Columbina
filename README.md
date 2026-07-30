@@ -1,4 +1,4 @@
-# Columbina - .NET 8 Base Template
+# Columbina - .NET 8 BE Template
 An Enterprise-standard modular backend template utilizing Clean Architecture, Vertical Slicing, and CQRS approaches.
 
 ```
@@ -6,11 +6,12 @@ Columbina/
     ├── Columbina.sln
     ├── src/
     │   │
-    │   ├── Columbina.Domain/                        # [Enterprise Logic Layer]
+    │   ├── Columbina.Domain/                        # [Domain Layer]
     │   │   ├── Common/                              # BaseEntity.cs, AuditableEntity.cs
     │   │   ├── Entities/                            # User.cs (Pure Domain/Database Models without dependencies)
     │   │   ├── Enums/                               # RoleEnum.cs
-    │   │   └── Exceptions/                          # Domain-specific custom exceptions (e.g., DomainException.cs, NotFoundException.cs)
+    │   │   ├── Exceptions/                          # Domain-specific custom exceptions (e.g., DomainException.cs, NotFoundException.cs)
+    │   │   └── Columbina.Domain.csproj
     │   │
     │   ├── Columbina.Application/                   # [Application Layer: Use Cases (CQRS & Vertical Slicing)]
     │   │   ├── Common/                              
@@ -18,50 +19,56 @@ Columbina/
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
     │   │   │   │   ├── Caching/                     # ICacheService.cs
+    │   │   │   │   ├── ExternalServices/                     # External Services
     │   │   │   │   └── Repositories/                # IUserRepository.cs
     │   │   │   └── Models/                          # ApiResponse.cs, PaginatedList.cs
     │   │   │
-    │   │   ├── Features/                            
+    │   │   ├── Features/
+    │   │   │   └── Auth/                            # All Use Cases related to Auth
+    │   │   │       └── Commands/                    # Login and Refresh Token                            
     │   │   │   └── Users/                           # All Use Cases related to Users
-    │   │   │       ├── Commands/                    
-    │   │   │       │   └── CreateUser/
-    │   │   │       │       ├── CreateUserCommand.cs           # Request DTO / Command Object
-    │   │   │       │       ├── CreateUserCommandHandler.cs    # Business logic handler for the Command
-    │   │   │       │       └── CreateUserCommandValidator.cs  # FluentValidation rules for the Command
-    │   │   │       └── Queries/                     
-    │   │   │           └── GetAllUsers/
-    │   │   │               ├── GetAllUsersQuery.cs
-    │   │   │               └── GetAllUsersQueryHandler.cs
+    │   │   │       ├── Commands/                    # Request DTO / Command Object, Business logic handler, Command FluentValidation rules
+    │   │   │       │   └── CreateUser.cs            # Example for Commands
+    │   │   │       └── Queries/                     # Response DTO / Query Object, Business logic handler              
+    │   │   │           └── GetUserById              # Example for Queries
     │   │   │
-    │   │   └── DependencyInjection.cs               # Cortex.Mediator & FluentValidation Service Registration
+    │   │   ├── DependencyInjection.cs               # Cortex.Mediator & FluentValidation Service Registration
+    │   │   └── Columbina.Application.csproj
     │   │
     │   ├── Columbina.Infrastructure/                # [Infrastructure Layer: External Services, Database, & Tools]
-    │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs
-    │   │   ├── Caching/                             # RedisCacheService.cs
+    │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs (Access and Refresh Token)
+    │   │   ├── Caching/                             # RedisCacheService.cs or other caching services
     │   │   ├── Data/                                
-    │   │   │   ├── Configurations/                  # EF Core Entity Configurations (Fluent API Setup)
-    │   │   │   ├── Migrations/                      # Auto-generated EF Core Migrations
+    │   │   │   ├── Configurations/                  # EF Core Entity Configurations
     │   │   │   ├── Repositories/                    # UserRepository.cs (IUserRepository Implementation)
+    │   │   │   ├── DbTransactionManager.cs          # Database Transaction Manager
     │   │   │   └── ApplicationDbContext.cs          # Main EF Core DbContext
     │   │   ├── ExternalServices/                    # EmailService.cs
-    │   │   ├── Logging/                             # Custom Serilog Enrichers / Log Sinks
+    │   │   ├── Logging/                             # Custom Logging like Elasticsearch and Custom Serilog
+    │   │   ├── Migration/                           # Auto-generated EF Core Migrations
+    │   │   ├── Columbina.Infrastructure.csproj
     │   │   └── DependencyInjection.cs               # DB, Redis, and Infrastructure implementations registration
     │   │
     │   └── Columbina.API/                           # [Presentation Layer / Entry Point]
     │       ├── Controllers/v1/                      # UsersController.cs
-    │       ├── Extensions/                          # SwaggerSetup.cs, SerilogSetup.cs
+    │       ├── Extensions/                          # SwaggerSetup.cs, SerilogSetup.cs, AuthSetup.cs, CorsSetup.cs, VersioningSetup.cs
     │       ├── Handlers/                            # GlobalExceptionHandler.cs (RFC 7807 Problem Details formatting)
-    │       ├── Health/                              # DatabaseHealthCheck.cs
-    │       ├── Middlewares/                         # RequestLoggingMiddleware.cs
+    │       ├── Health/                              # Database, Cache, Server, and others unit health check
+    │       ├── Middlewares/                         # RequestLoggingMiddleware.cs, JwtMiddleware.cs
     │       ├── Properties/                          # launchSettings.json
+    │       ├── logs/                                # Logs result
     │       ├── appsettings.json                     # Main configuration (Connection strings, Logging levels)
     │       ├── appsettings.Development.json         # Development environment overrides
     │       └── Program.cs                           # Composition Root: Dependency Injection & Middleware Pipeline
     │
-    └── tests/
-        ├── Columbina.UnitTests/                     # Tests for Domain & Application logic (No I/O dependencies)
-        ├── Columbina.IntegrationTests/              # Tests for API Endpoints & actual Database integration
-        └── Columbina.ArchitectureTests/             # NetArchTest (Ensures architectural boundaries are not violated)
+    ├── tests/
+    │   ├── Columbina.UnitTests/                     # Tests for Domain & Application logic (No I/O dependencies)
+    │   ├── Columbina.IntegrationTests/              # Tests for API Endpoints & actual Database integration
+    │   └── Columbina.ArchitectureTests/             # NetArchTest (Ensures architectural boundaries are not violated)
+    ├── .gitignore
+    ├── global.json
+    ├── LICENSE
+    └── README.md
 ```
 
 ## Core Features
