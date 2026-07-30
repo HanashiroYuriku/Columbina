@@ -10,10 +10,10 @@ namespace Columbina.Application.Features.Users.Commands;
 
 // Command
 public record CreateUserCommand(
-    string FullName, 
-    string Username, 
-    string Email, 
-    string Password, 
+    string FullName,
+    string Username,
+    string Email,
+    string Password,
     string Role
 ) : ICommand<Guid>;
 
@@ -30,7 +30,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
         RuleFor(v => v.Email)
             .NotEmpty().WithMessage("Email is Required")
             .EmailAddress().WithMessage("Your Email Not Valid")
-            .MustAsync(async (email, ct) => 
+            .MustAsync(async (email, ct) =>
             {
                 var existingEmail = await userRepository.GetByEmailAsync(email, ct);
                 return existingEmail == null;
@@ -80,13 +80,13 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
     {
         // Hashing user's password
         var passwordHash = _passwordHasher.HashPassword(request.Password);
-        
+
         // Make new user's object
         var newUser = new User(
-            request.FullName, 
-            request.Username, 
-            request.Email, 
-            passwordHash, 
+            request.FullName,
+            request.Username,
+            request.Email,
+            passwordHash,
             Enum.Parse<Role>(request.Role, ignoreCase: true)
         );
 
