@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Columbina.Application.Features.Users.Commands;
 using Columbina.Application.Features.Users.Queries;
 using Columbina.Domain.Enums;
@@ -7,8 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Columbina.Api.Controllers.v1;
 
+[ApiVersion("1.0")]
 [ApiController]
-[Route("api/v1/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class UserController : ControllerBase
 {
     // Inject Mediator
