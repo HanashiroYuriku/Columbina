@@ -30,7 +30,7 @@ public class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, GetUserBy
 
     public async Task<GetUserByIdResponse> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken, trackChanges: false) 
+        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken, trackChanges: false)
             ?? throw new NotFoundException($"User with ID {request.Id} not found.");
 
         var userResponse = new GetUserByIdResponse(
