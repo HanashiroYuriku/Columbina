@@ -8,9 +8,9 @@ public static class SwaggerSetup
     {
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo 
-            { 
-                Title = "Columbina API", 
+            options.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title = "Columbina API",
                 Version = "v1",
                 Description = "BE .NET Template"
             });
