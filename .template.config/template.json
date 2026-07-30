@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Hanashiro Yuriku",
+  "classifications": ["Web", "WebAPI", "CleanArchitecture"],
+  "name": "Columbina Clean Architecture Template",
+  "identity": "Columbina.Template.WebAPI",
+  "shortName": "columbina-api",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "Columbina", 
+  "preferNameDirectory": true
+}
