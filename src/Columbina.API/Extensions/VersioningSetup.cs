@@ -15,7 +15,7 @@ public static class VersioningSetup
             // Send header respons to client about available API varsion
             options.ReportApiVersions = true;
             
-            // Read version from URL (Example: /api/v1/users)
+            // Read version from URL (e.g.,: /api/v1/users)
             options.ApiVersionReader = new UrlSegmentApiVersionReader();
         })
         .AddApiExplorer(options =>

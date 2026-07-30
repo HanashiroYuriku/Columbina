@@ -20,7 +20,7 @@ public static class SwaggerSetup
             {
                 Description = @"JWT Authorization header using Bearer. <br/><br/>
                               Insert <b>'Bearer'</b> [space] follows with your token.<br/><br/>
-                              Example: <i>'Bearer eyJhbGciOiJIUzI1Ni...'</i>",
+                              e.g.,: <i>'Bearer eyJhbGciOiJIUzI1Ni...'</i>",
                 Name = "Authorization",
                 In = ParameterLocation.Header,
                 Type = SecuritySchemeType.ApiKey,
