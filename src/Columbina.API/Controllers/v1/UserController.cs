@@ -35,7 +35,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var query = new GetUserByIdQuery(id);
-        
+
         var result = await _mediator.QueryAsync(query, ct);
 
         return Ok(result);
