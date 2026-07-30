@@ -17,10 +17,8 @@ public class DbTransactionManager : IDbTransactionManager, IDisposable
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         // if transaction already created
-        if(_tx != null)
-        {
-            return;
-        }
+        if (_tx != null) return;
+
         _tx = await _ctx.Database.BeginTransactionAsync(cancellationToken);
     }
 
@@ -28,20 +26,17 @@ public class DbTransactionManager : IDbTransactionManager, IDisposable
     public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
     {
         // if no transaction running
-        if(_tx == null)
+        if (_tx == null) throw new InvalidOperationException("No Transaction Running");
+
+        try
         {
-            throw new InvalidOperationException("No Transaction Running");
-        }
-         try
-         {
             await _tx.CommitAsync(cancellationToken);
-         }
-         finally
-         {
-            
+        }
+        finally
+        {
             await _tx.DisposeAsync();
             _tx = null;
-         }
+        }
     }
 
     // Rollback transaction
@@ -66,7 +61,7 @@ public class DbTransactionManager : IDbTransactionManager, IDisposable
     {
         return await _ctx.SaveChangesAsync(cancellationToken);
     }
-    
+
     // Clear transaction and context
     public void Dispose()
     {
