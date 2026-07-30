@@ -27,7 +27,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
     {
         var result = await _mediator.SendAsync(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result }, result);
+        return CreatedAtAction(nameof(GetById), new { id = result }, new { id = result });
     }
 
     [Authorize(Roles = nameof(Role.Admin))]
