@@ -30,7 +30,7 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = result }, result);
     }
 
-    [Authorize(Roles = nameof(RoleEnum.Admin))]
+    [Authorize(Roles = nameof(Role.Admin))]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
