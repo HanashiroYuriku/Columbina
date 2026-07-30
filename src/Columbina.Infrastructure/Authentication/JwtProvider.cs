@@ -10,6 +10,18 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Columbina.Infrastructure.Authentication;
 
+// JWT Settings Class
+public class JwtSettings
+{
+    public const string SectionName = "JwtSettings";
+    public string Secret { get; set; } = null!;
+    public string Issuer { get; set; } = null!;
+    public string Audience { get; set; } = null!;
+    public int ExpiryMinutes { get; set; }
+    public int RefreshTokenExpiryDays { get; set; }
+}
+
+// JWT Generator Class
 public class JwtTokenGenerator : IJwtTokenGenerator
 {
     private readonly JwtSettings _jwtSettings;
@@ -25,11 +37,11 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         // Registered JWT Claims
         var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-            new Claim(ClaimTypes.Role, user.Role.ToString()),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email),
+            new(JwtRegisteredClaimNames.Name, user.FullName),
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
         // Encode Secret Key
