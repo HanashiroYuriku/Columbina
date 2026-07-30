@@ -1,7 +1,31 @@
 # Columbina - .NET 8 BE Template
-An Enterprise-standard modular backend template utilizing Clean Architecture, Vertical Slicing, and CQRS approaches.
+A modular backend template utilizing Clean Architecture, Vertical Slicing, and CQRS approaches on C# .NET.
 
-```
+## Technical Specifications
+
+* **Language:** [C# .NET](https://learn.microsoft.com/en-us/dotnet/)
+* **Web Framework:** [ASP.NET Core Web API](https://learn.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-10.0)
+* **Database:** MySQL
+* **ORM:** [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/) (via Pomelo.EntityFrameworkCore.MySql)
+* **Architecture & Pattern:** Clean Architecture & CQRS via [Cortex.Mediator](https://medium.com/@eneshoxha_65350/cortex-mediator-a-free-open-source-alternative-to-mediatr-for-cqrs-in-net-59534e1305c7)
+* **Configuration:** Native .NET appsettings.json
+* **Validation:** [FluentValidation](https://docs.fluentvalidation.net/en/latest/)
+* **Security & Auth:** JWT Bearer & BCrypt.Net
+* **Logging & Monitoring:** Serilog & ASP.NET Core HealthChecks
+
+## Core Features
+1. **Architecture:** Implementation of Clean Architecture combined with Vertical Slice Architecture (feature-oriented development).
+2. Separation of Concerns (CQRS):** Application of the Command and Query Responsibility Segregation pattern using the Cortex.Mediator library to strictly separate data modification operations (`Commands`) from data retrieval operations (`Queries`).
+3. **Data Validation:** Utilization of FluentValidation integrated into Cortex.Mediator Pipeline Behaviors to ensure all validation processes are executed automatically and centrally.
+4. **Centralized Error Handling:** Implementation of a Global Exception Handler compliant with the RFC 7807 international standard (Problem Details) to generate uniform and informative error response formats.
+5. **Database Management:** Utilization of the Entity Framework Core Object-Relational Mapping (ORM) alongside the Pomelo MySQL data provider, supported by database schema definitions via Fluent API configurations.
+6. **Design Pattern:** Application of the Repository Pattern, serving as an abstraction layer to isolate business logic from direct data access operations.
+7. **System Security:** Securing credentials and sensitive data through cryptographic hashing mechanisms using the BCrypt.Net-Next library.
+8. **Activity Logging:** Implementation of a comprehensive logging system encompassing inbound request logging, as well as behavior monitoring for every Command and Query execution.
+9. **Upcoming Developments:** Planned integration of component testing (Unit Testing), container-based infrastructure management utilizing Docker, and response format standardization for data pagination.
+
+## Template Structure
+```text
 Columbina/
     ├── Columbina.sln
     ├── src/
@@ -67,83 +91,71 @@ Columbina/
     │   └── Columbina.ArchitectureTests/             # NetArchTest (Ensures architectural boundaries are not violated)
     ├── .gitignore
     ├── global.json
+    ├── .template.config
     ├── LICENSE
     └── README.md
 ```
 
-## Core Features
-- Architecture: Clean Architecture + Vertical Slice Architecture (feature-based).
+## Dependency
+````mermaid
+graph TD
+    API[Columbina.API<br>Presentation / Entry Point] --> App[Columbina.Application<br>Use Cases / CQRS]
+    Infrastructure --> App
+    App --> Domain[Columbina.Domain<br>Entities / Core Logic]
+    Infrastructure --> Domain
 
-- CQRS: Cortex.Mediator (Separation of Commands and Queries).
+    style Domain fill:#f9f,stroke:#333,stroke-width:2px
+    style App fill:#bbf,stroke:#333,stroke-width:2px
+    style Infrastructure fill:#fbf,stroke:#333,stroke-width:2px
+    style API fill:#bfb,stroke:#333,stroke-width:2px
+````
 
-- Validation: FluentValidation integrated with Cortex.Mediator Pipeline Behaviors.
-
-- Error Handling: International standard Global Exception Handler (RFC 7807 / Problem Details).
-
-- Database: Entity Framework Core + Pomelo MySQL + Fluent API Configurations.
-
-- Design Pattern: Repository Pattern (Database abstraction).
-
-- Security: Hashing using BCrypt.Net-Next.
-
-- Logging: Request Logging, Command and Query Logging Behavior.
-
-- Upcoming: Unit Testing and Docker
-
-## Execution Roadmap
-### 1. Legacy Architecture Cleanup: Removing traditional, centralized Services and DTOs patterns.
-
-### 2. Domain Setup: Defining Entities, Enums (core business rules), and Exceptions.
-
-### 3. Application Setup (CQRS):
-
-- Creating the Features folder.
-
-- Creating Commands, Handlers, and Validators.
-
-- Registering Cortex.Mediator and FluentValidation in DI.
-
-### 4. Infrastructure Setup (Database):
-
-- Creating ApplicationDbContext.
-
-- Configuring ConnectionStrings in appsettings.json.
-
-- Creating table rules using Fluent API (Configurations).
-
-### 5. Repositories Setup (Contracts):
-
-- Creating concrete implementation classes (e.g., UserRepository).
-
-- Implementing all interface methods (use throw new NotImplementedException(); for unused ones to comply with strict compiler rules).
-
-### 6. Database Migration Execution: Generating and pushing tables to MySQL.
-
-## CLI Commands
-### 1. Package Installation (Application Layer):
+## Getting Started (Local Development)
+### Preparation
 ```bash
-cd src/Columbina.Application
-dotnet add package Cortex.Mediator
-dotnet add package FluentValidation.DependencyInjectionExtensions
+    # Clone repository by following command.
+    git clone https://github.com/HanashiroYuriku/Columbina.git
+    
+    # Change directory.
+    cd Columbina
+
+    # Run the following command to install in your local computer.
+    dotnet new install
+
+    # Run the following command to make new template and change all `Columbina` to your `Project-Name`.
+    # Just use this command whenever you want to create a new project.
+    dotnet new Columbina -n `Your-Project-Name`
 ```
 
-### 2. Package Installation (Infrastructure & API Layers):
-```bash
-cd src/Columbina.Infrastructure
-dotnet add package Microsoft.EntityFrameworkCore --version 8.0.11
-dotnet add package Pomelo.EntityFrameworkCore.MySql --version 8.0.2
-dotnet add package BCrypt.Net-Next
+### 1. Database Setup
+Ensure MySQL is installed and running on your local machine. Create a new, empty database (e.g., `columbina_db`).
 
-cd ../Columbina.API
-dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.0.11
+### 2. `appsettings` Setup
+Configure `appsettings.json` with your credentials.
+
+### 3. Package Install
+Run the following command to install all package needed.
+```bash
+dotnet restore
 ```
 
-### 3. Compilation Check (Must be run from the Root Project):
+### 4. Run the Server
+Use the following command to start the server.
 ```bash
-dotnet build
+dotnet run
+# Your server will run on port: 5173
+```
+### 5. Healty Check 
+You can check your *server* and *database* health by accessing:
+```
+GET http://localhost:5173/health
 ```
 
-### 4. Database Migrations (Must be run from the Root Project):
+### 6. Access Swagger
+Check your documentation on Swagger by following`http://localhost:5173/swagger`
+
+### Other CLI Commands
+#### Database Migrations (Must be run from the Root Project):
 ```bash
 # 1. Create table blueprints
 dotnet ef migrations add InitialCreate --project src/Columbina.Infrastructure --startup-project src/Columbina.API
@@ -151,3 +163,23 @@ dotnet ef migrations add InitialCreate --project src/Columbina.Infrastructure --
 # 2. Execute table creation to MySQL
 dotnet ef database update --project src/Columbina.Infrastructure --startup-project src/Columbina.API
 ```
+
+## Prepush Checklist
+Before committing and push your code, you are encouraged to run the verification suite locally.
+```bash
+# 1. Format code according to .editorconfig standards
+dotnet format
+
+# 2. Compile the application and run static analysis
+dotnet build
+
+# 3. Ensure all unit tests pass perfectly (Unit Testing not implement yet)
+dotnet test
+```
+
+## Credits & Acknowledgements
+
+* **Hanashiro Yuriku | Dionisius Geovanni Caesario**
+* **Gemini** - *AI Pair Programmer*
+  Served as a technical consultant and coding assistant, providing architectural insights and collaborative debugging throughout the development journey.
+* #### This project was generated using the [C&#111;lumbina Template](https://github.com/HanashiroYuriku/C&#111;lumbina).
