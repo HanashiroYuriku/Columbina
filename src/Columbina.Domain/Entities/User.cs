@@ -16,7 +16,7 @@ public class User : BaseEntity
     public DateTime? RefreshTokenExpiryTime { get; private set; }
 
     // Empty Constructor for Entity Framework Core
-    protected User(){}
+    protected User() { }
 
     // Constructor for create new User
     public User(string fullName, string username, string email, string passwordHash, Role role)
