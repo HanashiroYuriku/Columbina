@@ -70,8 +70,7 @@ public class DbTransactionManager : IDbTransactionManager, IDisposable
     // Clear transaction and context
     public void Dispose()
     {
-        // clear transaction (?) and context
+        // clear transaction (?)
         _tx?.Dispose();
-        _ctx.Dispose();
     }
 }
