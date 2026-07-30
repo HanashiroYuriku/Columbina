@@ -27,10 +27,10 @@ public class RequestLoggingMiddleware
         {
             sw.Stop();
             var statusCode = context.Response.StatusCode;
-            
-            var userId = context.User?.Identity?.IsAuthenticated == true 
-                ? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
-                ?? context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value 
+
+            var userId = context.User?.Identity?.IsAuthenticated == true
+                ? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                 ?? "unknown_user"
                 : "anonymous";
 
@@ -47,17 +47,17 @@ public class RequestLoggingMiddleware
                 if (statusCode >= 400)
                 {
                     Log.Warning("HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {ElapsedMilliseconds} ms",
-                        context.Request.Method, 
-                        context.Request.Path, 
-                        statusCode, 
+                        context.Request.Method,
+                        context.Request.Path,
+                        statusCode,
                         sw.ElapsedMilliseconds);
                 }
                 else
                 {
                     Log.Information("HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {ElapsedMilliseconds} ms",
-                        context.Request.Method, 
-                        context.Request.Path, 
-                        statusCode, 
+                        context.Request.Method,
+                        context.Request.Path,
+                        statusCode,
                         sw.ElapsedMilliseconds);
                 }
             }
