@@ -57,7 +57,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 
         RuleFor(v => v.Role)
             .NotEmpty().WithMessage("Role is Required")
-            .IsEnumName(typeof(RoleEnum), caseSensitive: false)
+            .IsEnumName(typeof(Role), caseSensitive: false)
             .WithMessage("Role Invalid");
     }
 }
@@ -67,11 +67,13 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IDbTransactionManager _txManager;
 
-    public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+    public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, IDbTransactionManager txManager)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _txManager = txManager;
     }
 
     public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -85,11 +87,12 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
             request.Username, 
             request.Email, 
             passwordHash, 
-            Enum.Parse<RoleEnum>(request.Role, ignoreCase: true)
+            Enum.Parse<Role>(request.Role, ignoreCase: true)
         );
 
         // Call save user func via repository
-        await _userRepository.AddAsync(newUser, cancellationToken);
+        _userRepository.Add(newUser);
+        await _txManager.SaveChangesAsync(cancellationToken);
 
         // Return success response
         return newUser.Id;
