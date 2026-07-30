@@ -27,7 +27,10 @@ public class AuthController : ControllerBase
 
         SetRefreshTokenCookie(result.RefreshToken);
 
-        return Ok(result);
+        return Ok(new
+        {
+            accessToken = result.AccessToken
+        });
     }
 
     [AllowAnonymous]
