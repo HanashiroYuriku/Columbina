@@ -27,7 +27,8 @@ public class CommandLoggingBehavior<TCommand, TResponse> : ICommandPipelineBehav
             _logger.LogInformation("[END] Execution Request {RequestName} Ended in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
 
             return response;
-        }catch (Exception e)
+        }
+        catch (Exception e)
         {
             timer.Stop();
             _logger.LogError(e, "[ERROR] {RequestName} Failed in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
