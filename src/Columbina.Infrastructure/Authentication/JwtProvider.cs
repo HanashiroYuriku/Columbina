@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -6,6 +5,7 @@ using Columbina.Application.Common.Interfaces.Authentication;
 using Columbina.Application.Features.Auth.Commands;
 using Columbina.Domain.Entities;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Columbina.Infrastructure.Authentication;
@@ -50,16 +50,20 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         // Create credentials
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        // Create token
-        var token = new JwtSecurityToken(
-            issuer: _jwtSettings.Issuer,
-            audience: _jwtSettings.Audience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpiryMinutes),
-            signingCredentials: credentials
-        );
+        // handler
+        var handler = new JsonWebTokenHandler();
 
-        var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+        // Create token
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Issuer = _jwtSettings.Issuer,
+            Audience = _jwtSettings.Audience,
+            Subject = new ClaimsIdentity(claims),
+            Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpiryMinutes),
+            SigningCredentials = credentials
+        };
+
+        var accessToken = handler.CreateToken(tokenDescriptor);
 
         // === Create Refresh Token
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
