@@ -4,7 +4,7 @@ public static class CorsSetup
 {
     public const string PolicyName = "ColumbinaCORSPolicy";
 
-    public static IServiceCollection AddCorsConfiguration(this IServiceCollection services,  IConfiguration configuration)
+    public static IServiceCollection AddCorsConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         var allowedOrigins = configuration.GetSection("CorsSettings:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
         services.AddCors(opt =>
