@@ -7,7 +7,7 @@ using FluentValidation;
 namespace Columbina.Application.Features.Auth.Commands;
 
 // DTO
-public record AuthResult (
+public record AuthResult(
     string AccessToken,
     string RefreshToken
 );
@@ -36,9 +36,9 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, AuthResult>
     private readonly IDbTransactionManager _dbTxManager;
 
     public LoginCommandHandler(
-        IUserRepository userRepository, 
-        IPasswordHasher passwordHasher, 
-        IJwtTokenGenerator jwtTokenGenerator, 
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IJwtTokenGenerator jwtTokenGenerator,
         IDbTransactionManager dbTxManager)
     {
         _userRepository = userRepository;
