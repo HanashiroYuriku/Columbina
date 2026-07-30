@@ -67,7 +67,10 @@ public class UserRepository : IUserRepository
 
     public void Update(User user)
     {
-        _context.Users.Update(user);
+        var trackEntity = _context.ChangeTracker.Entries<User>()
+            .FirstOrDefault(e => e.Entity.Id == user.Id);
+        
+        if (trackEntity == null) _context.Users.Update(user);
     }
 
     public void Delete(User user)
