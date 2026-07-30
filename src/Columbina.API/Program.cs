@@ -16,16 +16,15 @@ try
     Log.Information("[START] Start Columbina API");
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog((context, services, configuration) => configuration
-    .ReadFrom.Configuration(context.Configuration)
-    .ReadFrom.Services(services)
-    .Enrich.FromLogContext());
+    // Serilog Extension
+    builder.AddSerilogConfiguration();
 
     // Add layer services
     builder.Services.AddApplicationServices();
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
     // Add API Services
+    builder.Services.AddVersioningConfiguration();
     builder.Services.AddControllers()
         .AddJsonOptions(opt =>
         {
