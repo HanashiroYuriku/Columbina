@@ -55,8 +55,8 @@ public class UserRepository : IUserRepository
         if (!trackChanges) query = query.AsNoTracking();
 
         return await query
-            .FirstOrDefaultAsync(u => 
-                u.RefreshToken == refreshToken, 
+            .FirstOrDefaultAsync(u =>
+                u.RefreshToken == refreshToken,
                 cancellationToken);
     }
 
@@ -69,7 +69,7 @@ public class UserRepository : IUserRepository
     {
         var trackEntity = _context.ChangeTracker.Entries<User>()
             .FirstOrDefault(e => e.Entity.Id == user.Id);
-        
+
         if (trackEntity == null) _context.Users.Update(user);
     }
 
