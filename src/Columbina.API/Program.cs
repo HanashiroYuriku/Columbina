@@ -22,34 +22,15 @@ try
     // Serilog Extension
     builder.AddSerilogConfiguration();
 
-    // Add layer services
+    // Add services/application layer
     builder.Services.AddApplicationServices();
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
-    // Add API Services
-    builder.Services.AddVersioningConfiguration();
-    builder.Services.AddControllers()
-        .AddJsonOptions(opt =>
-        {
-            // Make sure will return json with camel case format
-            opt.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
-            opt.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            // Return value of enum
-            opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-        });
-    builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerConfiguration();
+    // Add api layer
+    builder.Services.AddApiServices(builder.Configuration);
+
     builder.Services.AddHealthChecks()
         .AddMySql(connectionString!, name: "database");
-
-    // Add Global Exception Handler
-    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-    builder.Services.AddProblemDetails();
-
-    builder.Services.AddSingleton<JwtMiddleware>();
-    builder.Services.AddJwtAuthentication(builder.Configuration);
-
-    builder.Services.AddCorsConfiguration(builder.Configuration);
 
     // Build builder
     var app = builder.Build();
