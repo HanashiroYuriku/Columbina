@@ -1,16 +1,21 @@
 namespace Columbina.Domain.Exceptions;
 
-public class ConflictException : Exception
+public abstract class ColumbinaException : Exception
+{
+    protected ColumbinaException(string message) : base(message) {}
+}
+
+public class ConflictException : ColumbinaException
 {
     public ConflictException(string message) : base(message) {}
 }
 
-public class NotFoundException : Exception
+public class NotFoundException : ColumbinaException
 {
     public NotFoundException(string message) : base(message) {}
 }
 
-public class UnauthorizedException : Exception
+public class UnauthorizedException : ColumbinaException
 {
     public UnauthorizedException(string message) : base(message) {}
 }
