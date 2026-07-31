@@ -15,7 +15,7 @@ A modular backend template utilizing Clean Architecture, Vertical Slicing, and C
 
 ## Core Features
 1. **Architecture:** Implementation of Clean Architecture combined with Vertical Slice Architecture (feature-oriented development).
-2. Separation of Concerns (CQRS):** Application of the Command and Query Responsibility Segregation pattern using the Cortex.Mediator library to strictly separate data modification operations (`Commands`) from data retrieval operations (`Queries`).
+2. **Separation of Concerns (CQRS):** Application of the Command and Query Responsibility Segregation pattern using the Cortex.Mediator library to strictly separate data modification operations (`Commands`) from data retrieval operations (`Queries`).
 3. **Data Validation:** Utilization of FluentValidation integrated into Cortex.Mediator Pipeline Behaviors to ensure all validation processes are executed automatically and centrally.
 4. **Centralized Error Handling:** Implementation of a Global Exception Handler compliant with the RFC 7807 international standard (Problem Details) to generate uniform and informative error response formats.
 5. **Database Management:** Utilization of the Entity Framework Core Object-Relational Mapping (ORM) alongside the Pomelo MySQL data provider, supported by database schema definitions via Fluent API configurations.
@@ -42,7 +42,7 @@ Columbina/
     │   │   │   ├── Behaviors/                       # Cortex.Mediator Pipeline Behaviors (e.g., ValidationBehavior, LoggingBehavior)
     │   │   │   ├── Interfaces/                      
     │   │   │   │   ├── Authentication/              # IPasswordHasher.cs, IJwtProvider.cs
-    │   │   │   │   ├── Caching/                     # ICacheService.cs
+    │   │   │   │   ├── Caching/                     # ICacheService.cs (Not Implemented)
     │   │   │   │   ├── ExternalServices/            # External Services
     │   │   │   │   └── Repositories/                # IUserRepository.cs
     │   │   │   └── Models/                          # ApiResponse.cs, PaginatedList.cs
@@ -61,7 +61,7 @@ Columbina/
     │   │
     │   ├── Columbina.Infrastructure/                # [Infrastructure Layer: External Services, Database, & Tools]
     │   │   ├── Authentication/                      # BcryptPasswordHasher.cs, JwtProvider.cs (Access and Refresh Token)
-    │   │   ├── Caching/                             # RedisCacheService.cs or other caching services
+    │   │   ├── Caching/                             # RedisCacheService.cs or other caching services (Not implemented)
     │   │   ├── Data/                                
     │   │   │   ├── Configurations/                  # EF Core Entity Configurations
     │   │   │   ├── Repositories/                    # UserRepository.cs (IUserRepository Implementation)
@@ -75,8 +75,7 @@ Columbina/
     │   │
     │   └── Columbina.API/                           # [Presentation Layer / Entry Point]
     │       ├── Controllers/v1/                      # UsersController.cs
-    │       ├── Extensions/                          # SwaggerSetup.cs, SerilogSetup.cs, AuthSetup.cs, CorsSetup.cs, VersioningSetup.cs
-    │       ├── Handlers/                            # GlobalExceptionHandler.cs (RFC 7807 Problem Details formatting)
+    │       ├── Extensions/                          # SwaggerSetup.cs, SerilogSetup.cs, AuthSetup.cs, CorsSetup.cs, VersioningSetup.cs, HealthCheck.cs
     │       ├── Health/                              # Database, Cache, Server, and others unit health check
     │       ├── Middlewares/                         # RequestLoggingMiddleware.cs, JwtMiddleware.cs
     │       ├── Properties/                          # launchSettings.json
@@ -100,6 +99,7 @@ Columbina/
 ````mermaid
 graph TD
     API[Columbina.API<br>Presentation / Entry Point] --> App[Columbina.Application<br>Use Cases / CQRS]
+    API --> Infrastructure[Columbina.Infrastructure<br>External Services / DB]
     Infrastructure --> App
     App --> Domain[Columbina.Domain<br>Entities / Core Logic]
     Infrastructure --> Domain
@@ -114,24 +114,26 @@ graph TD
 ### Preparation
 ```bash
     # Clone repository by following command.
-    git clone https://github.com/HanashiroYuriku/Columbina.git
+    git clone [https://github.com/HanashiroYuriku/Columbina.git](https://github.com/HanashiroYuriku/Columbina.git)
     
-    # Change directory.
+    # 2. Change directory to root project.
     cd Columbina
 
-    # Run the following command to install in your local computer.
-    dotnet new install
+    # 3. Run the following command to installthe template on your local machine.
+    dotnet new install .
 
-    # Run the following command to make new template and change all `Columbina` to your `Project-Name`.
-    # Just use this command whenever you want to create a new project.
+    # 4. Create a new project from the template (replace `Your-Project-Name`).
     dotnet new Columbina -n `Your-Project-Name`
+
+    # 5. Move to your newly created project directory.
+    cd Your-Project-Name
 ```
 
 ### 1. Database Setup
 Ensure MySQL is installed and running on your local machine. Create a new, empty database (e.g., `columbina_db`).
 
 ### 2. `appsettings` Setup
-Configure `appsettings.json` with your credentials.
+Navigate to `src/Columbina.API` and configure `appsettings.json` (or `appsettings.Development.json`) with your database credentials and JWT Secret.
 
 ### 3. Package Install
 Run the following command to install all package needed.
@@ -140,19 +142,22 @@ dotnet restore
 ```
 
 ### 4. Run the Server
-Use the following command to start the server.
+Use the following command to start the server. Makesure you are on `Columbina/src/Columbina.API` directory
 ```bash
 dotnet run
-# Your server will run on port: 5098
+# Your server will run on port: 5098 (or as configured in launchSettings.json)
 ```
 ### 5. Healty Check 
 You can check your *server* and *database* health by accessing:
 ```
-GET http://localhost:5098/health
+GET http://localhost:5098/api/health
 ```
 
 ### 6. Access Swagger
-Check your documentation on Swagger by following`http://localhost:5098/swagger`
+View the API documentation and test endpoints via Swagger at:
+```text
+http://localhost:5098/swagger
+```
 
 ### Other CLI Commands
 #### Database Migrations (Must be run from the Root Project):
@@ -165,7 +170,7 @@ dotnet ef database update --project src/Columbina.Infrastructure --startup-proje
 ```
 
 ## Prepush Checklist
-Before committing and push your code, you are encouraged to run the verification suite locally.
+Before committing and push your code, you are encouraged to run the verification suite locally:
 ```bash
 # 1. Format code according to .editorconfig standards
 dotnet format
@@ -173,7 +178,7 @@ dotnet format
 # 2. Compile the application and run static analysis
 dotnet build
 
-# 3. Ensure all unit tests pass perfectly (Unit Testing not implement yet)
+# 3. Ensure all unit tests pass perfectly (Unit Testing not implemented yet)
 dotnet test
 ```
 
