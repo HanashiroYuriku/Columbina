@@ -2,7 +2,7 @@ namespace Columbina.Application.Common.Models;
 
 /* 
 Optional wrapper response
-* Use this wrapper if frontend accept a same format
+* Use this wrapper if frontend must accept a same format
 */
 public class ApiResponse<T>
 {
