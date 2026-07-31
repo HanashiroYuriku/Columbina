@@ -9,13 +9,14 @@ namespace Columbina.Application.Features.Auth.Commands;
 // DTO
 public record AuthResult(
     string AccessToken,
-    string RefreshToken
+    string RefreshToken,
+    int RefreshTokenExpiryDays
 );
 
-// Query
+// Command
 public record LoginCommand(string Email, string Password) : ICommand<AuthResult>;
 
-
+// Validator field
 public class LoginCommandValidator : AbstractValidator<LoginCommand>
 {
     public LoginCommandValidator()
@@ -39,7 +40,8 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, AuthResult>
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
-        IDbTransactionManager dbTxManager)
+        IDbTransactionManager dbTxManager
+    )
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
@@ -52,20 +54,27 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, AuthResult>
         // find user by email
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken, trackChanges: true);
 
+        // check email valid and password correct
         if (user is null || !_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {
             throw new UnauthorizedException("Email or Password Invalid");
         }
 
+        // generate JWT (access and refresh token)
         var authResult = _jwtTokenGenerator.GenerateToken(user);
 
-        var refreshTokenExipryTime = DateTime.UtcNow.AddDays(7);
+        // set refresh token lifetime
+        var refreshTokenExipryTime = DateTime.UtcNow.AddDays(authResult.RefreshTokenExpiryDays);
 
+        // update refresh token and lifetime on user
         user.UpdateRefreshToken(authResult.RefreshToken, refreshTokenExipryTime);
 
+        // update user
         _userRepository.Update(user);
+        // save changes updated data
         await _dbTxManager.SaveChangesAsync(cancellationToken);
 
+        // return access and refresh token and refresh token expiry
         return authResult;
     }
 }
