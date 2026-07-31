@@ -33,22 +33,28 @@ public class RefreshTokenHandler : ICommandHandler<RefreshTokenCommand, AuthResu
 
     public async Task<AuthResult> Handle(RefreshTokenCommand command, CancellationToken cancellationToken)
     {
+        // Find user by refresh token. Throw / return Unauthorized exeption if user not found
         var user = await _userRepository.GetUserByRefreshToken(command.RefreshToken, cancellationToken, trackChanges: true)
             ?? throw new UnauthorizedException("Invalid Refresh Token");
 
+        // Check token not expired yet
         if (DateTime.UtcNow > user.RefreshTokenExpiryTime)
         {
             throw new UnauthorizedException("Expired Refresh Token");
         }
 
+        // Generate token
         var authResult = _jwtTokenGenerator.GenerateToken(user);
 
+        // Set user refresh token
         user.UpdateRefreshToken(
             token: authResult.RefreshToken,
-            expTime: DateTime.UtcNow.AddDays(7)
+            expTime: DateTime.UtcNow.AddDays(authResult.RefreshTokenExpiryDays)
         );
 
+        // Update user's refresh token
         _userRepository.Update(user);
+        // Save changes
         await _txManager.SaveChangesAsync(cancellationToken);
 
         return authResult;
