@@ -2,6 +2,7 @@ using Columbina.Domain.Entities;
 
 namespace Columbina.Application.Common.Interfaces.Repositories;
 
+// User Repository Interface / Contract
 public interface IUserRepository
 {
     // Get User by ID
