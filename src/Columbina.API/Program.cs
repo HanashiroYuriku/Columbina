@@ -1,7 +1,4 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Columbina.Api.Extensions;
-using Columbina.Api.Handlers;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
 using Columbina.Infrastructure;
@@ -55,10 +52,7 @@ try
     app.UseAuthorization();
 
     app.MapControllers();
-    app.MapHealthChecks("/api/health", new HealthCheckOptions
-    {
-        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-    });
+    app.MapCustomHealthChecks();
 
     app.Lifetime.ApplicationStarted.Register(() =>
     {
