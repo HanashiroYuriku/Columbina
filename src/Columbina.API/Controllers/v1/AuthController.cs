@@ -1,10 +1,8 @@
 using Asp.Versioning;
 using Columbina.Application.Features.Auth.Commands;
-using Columbina.Infrastructure.Authentication;
 using Cortex.Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace Columbina.Api.Controllers.v1;
 
@@ -14,12 +12,10 @@ namespace Columbina.Api.Controllers.v1;
 public class AuthController : ControllerBase
 {
     private readonly IMediator _mediator;
-    private readonly JwtSettings _jwtSettings;
 
-    public AuthController(IMediator mediator, IOptions<JwtSettings> jwtSettings)
+    public AuthController(IMediator mediator)
     {
         _mediator = mediator;
-        _jwtSettings = jwtSettings.Value;
     }
 
     [HttpPost("login")]
@@ -27,7 +23,7 @@ public class AuthController : ControllerBase
     {
         var result = await _mediator.SendAsync(command, cancellationToken);
 
-        SetRefreshTokenCookie(result.RefreshToken);
+        SetRefreshTokenCookie(result.RefreshToken, result.RefreshTokenExpiryDays);
 
         return Ok(new
         {
@@ -50,7 +46,7 @@ public class AuthController : ControllerBase
 
         var result = await _mediator.SendAsync(command, cancellationToken);
 
-        SetRefreshTokenCookie(result.RefreshToken);
+        SetRefreshTokenCookie(result.RefreshToken, result.RefreshTokenExpiryDays);
         return Ok(new
         {
             accessToken = result.AccessToken
@@ -58,12 +54,12 @@ public class AuthController : ControllerBase
     }
 
     // === Private Function
-    private void SetRefreshTokenCookie(string token)
+    private void SetRefreshTokenCookie(string token, int expiryDays)
     {
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Expires = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays),
+            Expires = DateTime.UtcNow.AddDays(expiryDays),
             Secure = true,
             SameSite = SameSiteMode.None
         };
