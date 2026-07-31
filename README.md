@@ -104,10 +104,11 @@ graph TD
     App --> Domain[Columbina.Domain<br>Entities / Core Logic]
     Infrastructure --> Domain
 
-    style Domain fill:#f9f,stroke:#333,stroke-width:2px
-    style App fill:#bbf,stroke:#333,stroke-width:2px
-    style Infrastructure fill:#fbf,stroke:#333,stroke-width:2px
-    style API fill:#bfb,stroke:#333,stroke-width:2px
+    %% Custom Colors with Black Text (color:#333) for visibility
+    style Domain fill:#ffd966,stroke:#333,stroke-width:2px,color:#333
+    style App fill:#f4cccc,stroke:#333,stroke-width:2px,color:#333
+    style Infrastructure fill:#cfe2f3,stroke:#333,stroke-width:2px,color:#333
+    style API fill:#d9ead3,stroke:#333,stroke-width:2px,color:#333
 ````
 
 ## Getting Started (Local Development)
