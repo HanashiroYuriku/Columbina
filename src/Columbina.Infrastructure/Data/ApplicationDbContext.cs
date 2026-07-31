@@ -10,7 +10,10 @@ public class ApplicationDbContext : DbContext
 
     }
 
+    // Table
     public DbSet<User> Users => Set<User>();
+
+    // .. add other table here
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
