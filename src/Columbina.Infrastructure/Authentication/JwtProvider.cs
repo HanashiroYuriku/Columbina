@@ -31,10 +31,11 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         _jwtSettings = jwtOptions.Value;
     }
 
+    // Generate access and refresh JW Token
     public AuthResult GenerateToken(User user)
     {
-        // === Create Access Token
         // Registered JWT Claims
+        // Claims include: user id, user email, user name, and user role
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -53,7 +54,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         // handler
         var handler = new JsonWebTokenHandler();
 
-        // Create token
+        // Create token descriptor
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Issuer = _jwtSettings.Issuer,
@@ -63,14 +64,16 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             SigningCredentials = credentials
         };
 
+        // Create access token
         var accessToken = handler.CreateToken(tokenDescriptor);
 
-        // === Create Refresh Token
+        // Create Refresh Token
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
         return new AuthResult(
             AccessToken: accessToken,
-            RefreshToken: refreshToken
+            RefreshToken: refreshToken,
+            RefreshTokenExpiryDays: _jwtSettings.RefreshTokenExpiryDays
         );
     }
 }
