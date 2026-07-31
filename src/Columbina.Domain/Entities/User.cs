@@ -28,23 +28,27 @@ public class User : BaseEntity
         Role = role;
     }
 
+    // Update full name and email user
     public void UpdateProfile(string fullName, string email)
     {
         FullName = fullName;
         Email = email;
     }
 
+    // Update password user
     public void UpdatePassword(string newPasswordHash)
     {
         PasswordHash = newPasswordHash;
     }
 
+    // Update refresh token and expiry 
     public void UpdateRefreshToken(string token, DateTime expTime)
     {
         RefreshToken = token;
         RefreshTokenExpiryTime = expTime;
     }
 
+    // Delete refresh token user (logout case)
     public void RevokeRefreshToken()
     {
         RefreshToken = null;
