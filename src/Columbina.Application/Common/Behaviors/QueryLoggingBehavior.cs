@@ -17,13 +17,14 @@ public class QueryLoggingBehavior<TQuery, TResponse> : IQueryPipelineBehavior<TQ
     {
         var requestName = typeof(TQuery).Name;
 
-        _logger.LogInformation($"[START] Execution Request {requestName}");
+        // Timer to check execute time
         var timer = Stopwatch.StartNew();
 
         try
         {
             var response = await next();
 
+            // Success log
             timer.Stop();
             _logger.LogInformation("[END] Execution Request {RequestName} Ended in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
 
@@ -31,6 +32,7 @@ public class QueryLoggingBehavior<TQuery, TResponse> : IQueryPipelineBehavior<TQ
         }
         catch (Exception e)
         {
+            // Failed log
             timer.Stop();
             _logger.LogError(e, "[ERROR] {RequestName} Failed in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
             throw;
