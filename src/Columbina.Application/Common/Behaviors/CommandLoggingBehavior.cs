@@ -17,12 +17,14 @@ public class CommandLoggingBehavior<TCommand, TResponse> : ICommandPipelineBehav
     {
         var requestName = typeof(TCommand).Name;
 
+        // Timer to check execute time
         var timer = Stopwatch.StartNew();
 
         try
         {
             var response = await next();
 
+            // Success log
             timer.Stop();
             _logger.LogInformation("[END] Execution Request {RequestName} Ended in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
 
@@ -30,6 +32,7 @@ public class CommandLoggingBehavior<TCommand, TResponse> : ICommandPipelineBehav
         }
         catch (Exception e)
         {
+            // Failed log
             timer.Stop();
             _logger.LogError(e, "[ERROR] {RequestName} Failed in {Elapsed} ms", requestName, timer.ElapsedMilliseconds);
             throw;
