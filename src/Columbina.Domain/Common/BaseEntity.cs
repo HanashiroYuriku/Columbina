@@ -15,6 +15,7 @@ public abstract class BaseEntity
         UpdatedBy = updatedBy;
     }
 
+    // soft delete item
     public void MarkAsDeleted(string deletedBy)
     {
         IsDeleted = true;
