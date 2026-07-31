@@ -5,5 +5,6 @@ namespace Columbina.Application.Common.Interfaces.Authentication;
 
 public interface IJwtTokenGenerator
 {
+    // Generate token interface
     AuthResult GenerateToken(User user);
 }
