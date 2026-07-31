@@ -6,6 +6,7 @@ namespace Columbina.Infrastructure.Data.Configurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    // Database table scheme for user
     public void Configure(EntityTypeBuilder<User> builder)
     {
         // Set Primary Key
@@ -17,7 +18,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.PasswordHash).IsRequired();
         builder.Property(x => x.Role).IsRequired();
 
-        // unique data
+        // unique and index data
         builder.HasIndex(x => x.Email).IsUnique();
         builder.HasIndex(x => x.Username).IsUnique();
         builder.HasIndex(x => x.RefreshToken).IsUnique();
