@@ -90,11 +90,11 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
             Enum.Parse<Role>(request.Role, ignoreCase: true)
         );
 
-        // Call save user func via repository
+        // Add user
         _userRepository.Add(newUser);
+        // Save user
         await _txManager.SaveChangesAsync(cancellationToken);
 
-        // Return success response
         return newUser.Id;
     }
 }
