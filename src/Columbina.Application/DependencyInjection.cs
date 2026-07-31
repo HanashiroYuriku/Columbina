@@ -17,7 +17,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly);
 
         // register cortex
-        services.AddCortexMediator(new[] { typeof(DependencyInjection) });
+        services.AddCortexMediator([typeof(DependencyInjection)]);
 
         // logging command cortex
         services.AddTransient(typeof(ICommandPipelineBehavior<,>), typeof(CommandLoggingBehavior<,>));
