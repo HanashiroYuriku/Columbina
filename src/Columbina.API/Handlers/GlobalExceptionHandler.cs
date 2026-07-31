@@ -29,12 +29,13 @@ public class GlobalExceptionHandler : IExceptionHandler
         // Add your error exception
         switch (exception)
         {
+            // Validation error
             case FluentValidation.ValidationException validationException:
                 problemDetails.Title = "Validation Failed";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.1";
                 problemDetails.Status = StatusCodes.Status400BadRequest;
                 problemDetails.Detail = "One or more validation errors occurred";
-
+                // Detail errors
                 problemDetails.Extensions["errors"] = validationException.Errors
                     .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
                     .ToDictionary(
@@ -43,6 +44,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                     );
                 break;
 
+            // Conflict error
             case ConflictException ex:
                 problemDetails.Title = "Data Conflict";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.8";
@@ -50,6 +52,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Detail = ex.Message;
                 break;
 
+            // Unauthorized error
             case UnauthorizedException ex:
                 problemDetails.Title = "Unauthorized";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7235#section-3.1";
@@ -57,6 +60,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                 problemDetails.Detail = ex.Message;
                 break;
 
+            // Not found error
             case NotFoundException ex:
                 problemDetails.Title = "Data Not Found";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.4";
@@ -67,7 +71,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             // Add your custom exception here:
 
             ///
-
+            /// Detault / internal server error
             default:
                 problemDetails.Title = "Internal Server Error";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1";
