@@ -4,7 +4,7 @@
   "classifications": ["Web", "WebAPI", "CleanArchitecture"],
   "name": "Columbina Clean Architecture Template",
   "identity": "Columbina.Template.WebAPI",
-  "shortName": "columbina-api",
+  "shortName": "columbina",
   "tags": {
     "language": "C#",
     "type": "project"
