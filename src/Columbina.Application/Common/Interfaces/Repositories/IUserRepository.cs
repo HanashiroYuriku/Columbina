@@ -19,7 +19,7 @@ public interface IUserRepository
     Task<User?> GetUserByRefreshToken(string refreshToken, CancellationToken cancellationToken, bool trackChanges = false);
 
     // Get All Users
-    Task<PagedList<User>> GetAllAsync(int pageNumber, int pageSize, CancellationToken cancellationToken, bool trackChanges = false); // will update using pagination
+    Task<PagedList<User>> GetAllAsync(PaginationParams paginationParams, CancellationToken cancellationToken, bool trackChanges = false); // will update using pagination
 
     // Add new User
     void Add(User user);
