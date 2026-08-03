@@ -1,5 +1,7 @@
 using Columbina.Application.Common.Interfaces.Repositories;
+using Columbina.Application.Common.Models;
 using Columbina.Domain.Entities;
+using Columbina.Infrastructure.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Columbina.Infrastructure.Data.Repositories;
@@ -69,9 +71,16 @@ public class UserRepository : IUserRepository
     }
 
     // Get all user with limit and offset using pagination
-    public Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken, bool trackChanges = false)
+    public async Task<PagedList<User>> GetAllAsync(int pageNumber, int pageSize, CancellationToken cancellationToken, bool trackChanges = false)
     {
-        throw new NotImplementedException();
+        var query = _context.Users.AsQueryable();
+
+        // Set as no tracking if trackChanges value is false (use true if you need change tracking)
+        if (!trackChanges) query = query.AsNoTracking();
+
+        query = query.OrderByDescending(u => u.CreatedAt); // Order by username to have consistent pagination results
+
+        return await query.ToPagedListAsync(pageNumber, pageSize, cancellationToken);
     }
 
     // Update user's edited data
