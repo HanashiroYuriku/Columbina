@@ -22,7 +22,7 @@ A modular backend template utilizing Clean Architecture, Vertical Slicing, and C
 6. **Design Pattern:** Application of the Repository Pattern, serving as an abstraction layer to isolate business logic from direct data access operations.
 7. **System Security:** Securing credentials and sensitive data through cryptographic hashing mechanisms using the BCrypt.Net-Next library.
 8. **Activity Logging:** Implementation of a comprehensive logging system encompassing inbound request logging, as well as behavior monitoring for every Command and Query execution.
-9. **Upcoming Developments:** Planned integration of component testing (Unit Testing), container-based infrastructure management utilizing Docker, and response format standardization for data pagination.
+9. **Upcoming Developments:** Planned integration of component testing (Unit Testing) and container-based infrastructure management utilizing Docker.
 
 ## Template Structure
 ```text
@@ -45,7 +45,7 @@ Columbina/
     │   │   │   │   ├── Caching/                     # ICacheService.cs (Not Implemented)
     │   │   │   │   ├── ExternalServices/            # External Services
     │   │   │   │   └── Repositories/                # IUserRepository.cs
-    │   │   │   └── Models/                          # ApiResponse.cs, PaginatedList.cs
+    │   │   │   └── Models/                          # ApiResponse.cs, PagedList.cs, PaginationParams.cs
     │   │   │
     │   │   ├── Features/
     │   │   │   └── Auth/                            # All Use Cases related to Auth
@@ -65,6 +65,7 @@ Columbina/
     │   │   ├── Data/                                
     │   │   │   ├── Configurations/                  # EF Core Entity Configurations
     │   │   │   ├── Repositories/                    # UserRepository.cs (IUserRepository Implementation)
+    │   │   │   ├── Extensions/                      # Queryable Extensions for convert to Paged List.
     │   │   │   ├── DbTransactionManager.cs          # Database Transaction Manager
     │   │   │   └── ApplicationDbContext.cs          # Main EF Core DbContext
     │   │   ├── ExternalServices/                    # EmailService.cs
@@ -168,6 +169,9 @@ dotnet ef migrations add InitialCreate --project src/Columbina.Infrastructure --
 
 # 2. Execute table creation to MySQL
 dotnet ef database update --project src/Columbina.Infrastructure --startup-project src/Columbina.API
+
+# 3. How to update the template after pull or local changes:
+dotnet new install . --force
 ```
 
 ## Prepush Checklist
