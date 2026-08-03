@@ -40,4 +40,12 @@ public class UserController : ControllerBase
 
         return Ok(result);
     }
+
+    [Authorize(Roles = nameof(Role.Admin))]
+    [HttpGet]
+    public async Task<IActionResult> GetAll([FromQuery] GetAllUsersQuery query, CancellationToken ct)
+    {
+        var result = await _mediator.QueryAsync(query, ct);
+        return Ok(result);
+    }
 }
