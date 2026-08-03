@@ -12,7 +12,7 @@ public record UserResponse(
     string Role
 );
 
-public record GetAllUsersQuery(int PageNumber = 1, int PageSize = 10) : IQuery<PagedList<UserResponse>>;
+public record GetAllUsersQuery : PaginationParams, IQuery<PagedList<UserResponse>>;
 
 public class GetAllUsersQueryHandler : IQueryHandler<GetAllUsersQuery, PagedList<UserResponse>>
 {
@@ -25,7 +25,7 @@ public class GetAllUsersQueryHandler : IQueryHandler<GetAllUsersQuery, PagedList
 
     public async Task<PagedList<UserResponse>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
-        var usersPagedList = await _userRepository.GetAllAsync(request.PageNumber, request.PageSize, cancellationToken, trackChanges: false);
+        var usersPagedList = await _userRepository.GetAllAsync(request, cancellationToken, trackChanges: false);
 
         var userResponses = usersPagedList.Items.Select(user => new UserResponse(
             user.Id,
