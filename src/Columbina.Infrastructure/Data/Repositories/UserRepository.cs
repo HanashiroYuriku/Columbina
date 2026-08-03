@@ -71,7 +71,7 @@ public class UserRepository : IUserRepository
     }
 
     // Get all user with limit and offset using pagination
-    public async Task<PagedList<User>> GetAllAsync(int pageNumber, int pageSize, CancellationToken cancellationToken, bool trackChanges = false)
+    public async Task<PagedList<User>> GetAllAsync(PaginationParams paginationParams, CancellationToken cancellationToken, bool trackChanges = false)
     {
         var query = _context.Users.AsQueryable();
 
@@ -80,7 +80,7 @@ public class UserRepository : IUserRepository
 
         query = query.OrderByDescending(u => u.CreatedAt); // Order by username to have consistent pagination results
 
-        return await query.ToPagedListAsync(pageNumber, pageSize, cancellationToken);
+        return await query.ToPagedListAsync(paginationParams.PageNumber, paginationParams.PageSize, cancellationToken);
     }
 
     // Update user's edited data
