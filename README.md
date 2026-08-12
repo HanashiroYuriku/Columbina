@@ -187,6 +187,101 @@ dotnet build
 dotnet test
 ```
 
+## Standardized Pagination
+
+This template includes a built-in, reusable pagination system for both the API consumers and the backend developers. It uses `PaginationParams` to keep queries clean and `PagedList<T>` to provide comprehensive metadata in the API response.
+
+### 1. How to Use (API Consumer)
+Pagination parameters are passed via the URL query string. If no parameters are provided, the system defaults to `pageNumber=1` and `pageSize=10`.
+
+```http
+# Get default (Page 1, 10 items)
+GET /api/v1/users
+
+# Get specific page and size
+GET /api/v1/users?pageNumber=2&pageSize=5
+```
+Expected JSON Response:
+```json
+{
+  "items": [
+    { "id": "...", "name": "John Doe" },
+    { "id": "...", "name": "Jane Doe" }
+  ],
+  "pageNumber": 2,
+  "pageSize": 5,
+  "totalCount": 45,
+  "totalPages": 9,
+  "hasNextPage": true,
+  "hasPreviousPage": true
+}
+```
+
+### 2. How to Use (Backend Developer)
+To implement pagination in your CQRS flow, simply inherit from the PaginationParams record in your Query.
+
+The Query:
+```C#
+// Inheriting PaginationParams automatically adds PageNumber and PageSize properties
+public record GetAllUsersQuery : PaginationParams, IQuery<PagedList<UserResponse>>;
+```
+The Handler:
+```C#
+public async Task<PagedList<UserResponse>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
+{
+    // 1. Pass the entire 'request' to the repository
+    var pagedData = await _repository.GetAllAsync(request, cancellationToken);
+
+    // 2. Map your Entity to DTO
+    var dtoItems = pagedData.Items.Select(x => new UserResponse(x.Id, x.Name)).ToList();
+
+    // 3. Return the mapped PagedList
+    return new PagedList<UserResponse>(dtoItems, pagedData.TotalCount, pagedData.PageNumber, pagedData.PageSize);
+}
+```
+* In your infrastructure layer, use the provided `ToPagedListAsync()` EF Core extension method to easily convert any `IQueryable` into a `PagedList<T>`
+
+## Base Entity & Audit Trails
+
+To ensure consistency across the database, all domain entities should inherit from `BaseEntity`. It provides built-in standardized primary keys, audit logging, and soft-delete mechanisms.
+
+### Key Features
+- **Audit Trails:** Automatically tracks `CreatedAt`, `CreatedBy`, `UpdatedAt`, and `UpdatedBy`.
+- **Soft Delete Pattern:** Includes an `IsDeleted` flag and a `MarkAsDeleted()` method to safely archive records without hard-deleting them from the database.
+- **Flexible Primary Keys:** Defaults to `Guid`, but supports any data type (e.g., `int`, `string`) via generics.
+
+### How to Use
+
+**1. Creating a Standard Entity (Guid as Primary Key)**
+Simply inherit from `BaseEntity`. The `Id` will automatically be generated as a new `Guid`.
+```csharp
+public class Product : BaseEntity
+{
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+}
+```
+
+**2. Creating an Entity with a Custom Primary Key**
+If you need an int or string primary key, inherit from `BaseEntity<TId>`.
+```csharp
+public class Category : BaseEntity<int>
+{
+    public string Name { get; set; }
+}
+```
+
+**3. Updating & Soft Deleting in Handlers**
+The base class provides clean methods to encapsulate audit logic, keeping your Application layer neat.
+```csharp
+// Updating an entity
+product.Name = "New Laptop";
+product.SetUpdateAudit(currentUser.Id); // Sets UpdatedAt and UpdatedBy
+
+// Soft deleting an entity
+product.MarkAsDeleted(currentUser.Id);  // Sets IsDeleted = true, UpdatedAt, and UpdatedBy
+```
+
 ## Credits & Acknowledgements
 
 * **Hanashiro Yuriku | Dionisius Geovanni Caesario**
