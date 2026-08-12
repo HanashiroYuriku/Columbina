@@ -2,8 +2,6 @@ using Columbina.Api.Extensions;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
 using Columbina.Infrastructure;
-using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Setup Serilog Logging
@@ -61,6 +59,7 @@ try
 
     app.Run();
 }
+catch (HostAbortedException) {}
 catch (Exception e)
 {
     Log.Fatal("[ERROR] Failed to start server: {err}", e);
