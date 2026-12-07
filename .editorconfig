@@ -1,0 +1,60 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,csproj,props,targets,xml,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# --- Code style enforced on build (EnforceCodeStyleInBuild) ---
+# unused usings
+dotnet_diagnostic.IDE0005.severity = warning
+# file-scoped namespaces
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+# usings outside the namespace, System first
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+
+# private fields: _camelCase
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+# private const fields keep PascalCase (e.g. MaxPageSize)
+dotnet_naming_rule.private_constants_pascal.symbols = private_constants
+dotnet_naming_rule.private_constants_pascal.style = pascal_case
+dotnet_naming_rule.private_constants_pascal.severity = warning
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_diagnostic.IDE1006.severity = warning
+
+# keep the explicit constructor style used across the template
+csharp_style_prefer_primary_constructors = false:silent
+
+# --- Analyzer rules tuned for this template ---
+# LoggerMessage delegates: small perf gain, much noisier code. Opt in per hot path if needed
+dotnet_diagnostic.CA1848.severity = suggestion
+# handlers name the parameter "request" while Cortex interfaces use "command"/"query"
+dotnet_diagnostic.CA1725.severity = suggestion
+# static factories on generic types (e.g. Result<T>.Success) are an intended pattern
+dotnet_diagnostic.CA1000.severity = none
+
+# EF Core migrations are generated code
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.IDE0005.severity = none
+dotnet_diagnostic.IDE0161.severity = none

@@ -67,5 +67,6 @@ public class DbTransactionManager : IDbTransactionManager, IDisposable
     {
         // clear transaction (?)
         _tx?.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

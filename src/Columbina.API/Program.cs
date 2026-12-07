@@ -1,3 +1,4 @@
+using System.Globalization;
 using Columbina.Api.Extensions;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
@@ -7,7 +8,7 @@ using Serilog;
 
 // Setup Serilog Logging
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console().CreateBootstrapLogger();
+    .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture).CreateBootstrapLogger();
 
 try
 {
