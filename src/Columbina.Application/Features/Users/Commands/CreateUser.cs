@@ -1,6 +1,5 @@
 using Columbina.Application.Common.Interfaces.Authentication;
 using Columbina.Application.Common.Interfaces.Repositories;
-using Columbina.Application.Common.Models;
 using Columbina.Domain.Entities;
 using Columbina.Domain.Enums;
 using Cortex.Mediator.Commands;

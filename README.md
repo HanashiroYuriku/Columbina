@@ -174,6 +174,9 @@ http://localhost:5098/swagger
 ### Other CLI Commands
 #### Database Migrations (Must be run from the Root Project):
 ```bash
+# 0. Restore the pinned dotnet-ef version (.config/dotnet-tools.json), once per clone
+dotnet tool restore
+
 # 1. Create table blueprints
 dotnet ef migrations add InitialCreate --project src/Columbina.Infrastructure --startup-project src/Columbina.API
 
@@ -184,14 +187,21 @@ dotnet ef database update --project src/Columbina.Infrastructure --startup-proje
 dotnet new install . --force
 ```
 
+## Build Rules
+* **Strict build:** `Directory.Build.props` sets the target framework, nullable, and treats every warning (compiler, analyzers, code style) as an error. Rule severities are tuned in `.editorconfig`.
+* **Central Package Management:** package versions live only in `Directory.Packages.props`. In a `.csproj`, add `<PackageReference Include="Package.Name" />` without a version. Versions listed there also pin transitive dependencies.
+
 ## Prepush Checklist
 Before committing and push your code, you are encouraged to run the verification suite locally:
 ```bash
 # 1. Format code according to .editorconfig standards
 dotnet format
 
-# 2. Compile the application and run static analysis
+# 2. Compile the application and run static analysis (strict: any warning fails the build)
 dotnet build
+
+# 2b. Check for packages with known vulnerabilities
+dotnet list package --vulnerable --include-transitive
 
 # 3. Ensure all unit tests pass perfectly (Unit Testing not implemented yet)
 dotnet test

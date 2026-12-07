@@ -10,15 +10,48 @@ Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 |---|-------|--------|------------|--------|
 | E0 | Fondasi: tag `v1.0.0`, branch `v1`, roadmap | – | – | ✅ |
 | H1 | Hotfix bug kritis | `fix/critical` | B1, B2, K1, B8 | ✅ |
-| E1 | Strict build & rapikan paket/template | `feat/strict-build` | T1 | ⬜ |
+| E1 | Strict build & rapikan paket/template | `feat/strict-build` | T1, K9 | ✅ |
 | E2 | Infrastruktur test (unit + integration) | `feat/tests` | P1, A5 | ⬜ |
 | E3 | CI (GitHub Actions) | `feat/ci` | – | ⬜ |
-| E4 | Error handling & logging | `feat/exception-handler` | B3, B4, L4, P2, P5 | ⬜ |
+| E4 | Error handling & logging | `feat/exception-handler` | B3, B4, B9, L4, P2, P5 | ⬜ |
 | E5 | Domain invariant & batas layer | `feat/domain-invariants` | B5, B6, B7, L1, L2, L3, L5, L6 | ⬜ |
 | E6 | Docker & konfigurasi | `feat/docker` | K2, K6, P4 | ⬜ |
 | E7 | Hardening auth | `feat/auth-hardening` | K3, K4, K5, K7, K8 | ⬜ |
 
 Urutan: bug kritis dulu (H1) → strict build → test + CI sebelum refactor perilaku (E4–E5) supaya regresi tertangkap → Docker → hardening auth (butuh test yang sudah ada).
+
+## Catatan lanjut (update 2026-12-07)
+
+### Sudah
+- E0: tag `v1.0.0` + branch `v1` (commit `b98b2b1`) sudah di GitHub.
+- H1 (`fix/critical`) dan E1 (`feat/strict-build`) sudah di-merge ke `main`.
+- Build: strict 0 warning, `dotnet format --verify-no-changes` bersih, 0 paket rentan.
+
+### Belum terverifikasi (butuh MySQL)
+H1 dan E1 baru diuji tanpa database (cek model vs snapshot, SQL migration, API start). Setelah MySQL siap, cek:
+1. `dotnet ef database update` jalan dan tabel `Users` punya kolom `CreatedAt` (bukan `CreateAt`).
+2. API start dengan `SeedAdmin__Password` → log "First admin account ... created".
+3. Login admin → `POST /api/v1/user` berhasil; login sebagai role `User` → endpoint yang sama 403.
+4. `GET /api/v1/user?pageNumber=1&pageSize=10` jalan (query pakai `CreatedAt`, MySqlConnector 2.6.2 / Pomelo 8.0.3).
+
+### Setup laptop (sekali per laptop)
+1. Install **MySQL Server 8.4 LTS** (Community, MSI; butuh *Visual C++ Redistributable 2015–2022 x64*). Hindari versi 9.x/26.x: Pomelo 8 dibuat untuk MySQL 8.x. Jangan install di laptop kantor (butuh admin, ikut aturan IT).
+2. Buat DB & user (laptop yang DB-nya sudah ada: **drop dulu**, karena `InitialCreate` berubah):
+   ```sql
+   DROP DATABASE IF EXISTS columbina_db;
+   CREATE DATABASE columbina_db CHARACTER SET utf8mb4;
+   CREATE USER IF NOT EXISTS 'columbina'@'localhost' IDENTIFIED BY 'ColumbinaPassword';
+   GRANT ALL PRIVILEGES ON columbina_db.* TO 'columbina'@'localhost';
+   ```
+   DBeaver: kalau muncul `Public Key Retrieval is not allowed`, set driver property `allowPublicKeyRetrieval=true` (dan `useSSL=false` untuk lokal).
+3. Dari folder repo: `dotnet tool restore` lalu `dotnet ef database update --project src/Columbina.Infrastructure --startup-project src/Columbina.API`.
+4. Jalankan API dengan password seed lewat env var: `$env:SeedAdmin__Password = "..."` (PowerShell), lalu login `admin@columbina.local`.
+5. Untuk E2 (integration test via Testcontainers) perlu **Docker Desktop** di laptop yang dipakai.
+
+### Berikutnya: E2 — Infrastruktur test
+1. Prasyarat **P1**: ganti `ServerVersion.AutoDetect` di `Infrastructure/DependencyInjection.cs` dengan versi server dari konfigurasi (supaya test & startup tidak butuh koneksi DB).
+2. Ganti `tests/Columbina.Tests` dengan `Columbina.UnitTests` + `Columbina.IntegrationTests` (+ opsional `Columbina.ArchitectureTests`); update versi xunit/test SDK di `Directory.Packages.props` (pin `System.Net.Http`/`System.Text.RegularExpressions` bisa dihapus kalau sudah tidak ditarik).
+3. Test awal: daftar di bagian E2 di bawah, termasuk test model EF vs migration (cegah B1 terulang).
 
 ---
 
@@ -29,12 +62,18 @@ Urutan: bug kritis dulu (H1) → strict build → test + CI sebelum refactor per
 - **B8** seed admin pertama.
 
 ## E1 — Strict build
-- `Directory.Build.props` di root: `Nullable`, `ImplicitUsings`, `TargetFramework`, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `AnalysisLevel` — hapus duplikasinya dari tiap `.csproj`.
-- `.editorconfig` (README sudah menyebutnya, file-nya belum ada).
-- Versi paket diselaraskan lewat Central Package Management (`Directory.Packages.props`): sekarang proyek net8 campur `Microsoft.Extensions.*` 10.x, `Serilog.AspNetCore` 10.x, `AspNetCore.HealthChecks.*` 9.x, dan wildcard `8.0.*` (build tidak reproducible).
-- Application cukup `Microsoft.Extensions.DependencyInjection.Abstractions`, bukan paket DI penuh.
-- Baseline `v1.0.0`: `dotnet build` = 0 error, 0 warning (SDK 8.0.424). Warning yang muncul setelah analyzer aktif diperbaiki di stage ini.
-- **T1** exclude template.
+- `Directory.Build.props`: `TargetFramework`, `Nullable`, `ImplicitUsings`, `TreatWarningsAsErrors`, `AnalysisLevel=8.0-recommended`, `EnforceCodeStyleInBuild` (+ `GenerateDocumentationFile` supaya IDE0005 jalan saat build, CS1591 dimatikan). Duplikasi dihapus dari tiap `.csproj`.
+- `.editorconfig`: IDE0005 (using tak terpakai), file-scoped namespace, `_camelCase` untuk field privat → warning. CA1848 & CA1725 diturunkan ke suggestion, CA1000 dimatikan (alasan ditulis di file). Folder `Migrations/` dianggap generated code.
+- Central Package Management (`Directory.Packages.props`) + transitive pinning:
+  - ASP.NET Core & EF Core semua 8.0.34 (sebelumnya campur 8.0.11 dan 8.0.34 dari wildcard `8.0.*`).
+  - `Microsoft.Extensions.*` di 9.0.23: tidak bisa 8.x karena Cortex.Mediator 3.x butuh ≥ 9.0.3.
+  - `Microsoft.IdentityModel.*` semua 8.21.0 (sebelumnya `Protocols.OpenIdConnect` tertinggal di 7.1.2).
+  - Serilog kembali ke jalur 8.x; Application pakai `*.Abstractions`, bukan paket DI penuh.
+  - Paket tak terpakai dihapus: `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`, `Microsoft.Extensions.DependencyInjection` (Application & Infrastructure).
+- `dotnet-ef` di-pin per repo (`.config/dotnet-tools.json`, 8.0.34).
+- Warning analyzer yang muncul diperbaiki: CA1805 (`BaseEntity`), CA1816 (`DbTransactionManager`), CS1587 (`GlobalExceptionHandler`), CA1305 (`Program.cs`), IDE0005 (`CreateUser.cs`).
+- `dotnet format` diterapkan (baris akhir file di 42 file) → `dotnet format --verify-no-changes` bersih, siap untuk CI.
+- **T1** exclude template, **K9** paket rentan.
 
 ## E2 — Infrastruktur test
 - Pecah `tests/Columbina.Tests` (placeholder) jadi `Columbina.UnitTests` (domain + handler, tanpa I/O), `Columbina.IntegrationTests` (`WebApplicationFactory` + MySQL via Testcontainers), dan opsional `Columbina.ArchitectureTests` (NetArchTest).
@@ -83,6 +122,7 @@ Lihat K3–K8.
 | B6 | `UpdatedAt` non-nullable dengan default `DateTime.MinValue` → baris baru tersimpan `0001-01-01`. Jadikan `DateTime?`. | Rendah | E5 |
 | B7 | Soft delete setengah jadi: `IsDeleted` tidak pernah difilter (tidak ada global query filter), sementara `IUserRepository.Delete` melakukan hard delete. Audit `CreatedBy`/`UpdatedBy` tidak pernah diisi. Usulan: `SaveChangesInterceptor` + `ICurrentUserService` + query filter. | Sedang | E5 |
 | B8 | Tidak ada akun awal: membuat user butuh login, tapi database baru tidak punya user sama sekali. Setelah K1 (khusus Admin) jadi tidak bisa dipakai. Solusi: `AdminSeeder` membuat admin pertama dari konfigurasi `SeedAdmin` saat startup kalau belum ada Admin; password lewat env var. | Kritis | H1 |
+| B9 | `appsettings.json` meminta enricher Serilog `WithMachineName` dan `WithThreadId`, tapi paket `Serilog.Enrichers.Environment`/`Serilog.Enrichers.Thread` tidak terpasang → kedua field tidak pernah muncul di log. Pasang paketnya atau hapus dari konfigurasi. | Rendah | E4 |
 
 ### Keamanan (K)
 | # | Temuan | Prioritas | Stage |
@@ -94,6 +134,7 @@ Lihat K3–K8.
 | K5 | Rate limiting untuk `/auth/login` dan `/auth/refresh` (built-in `AddRateLimiter`). | Sedang | E7 |
 | K6 | `/api/health` anonim dengan `UIResponseWriter` → detail & pesan exception DB terbuka ke publik. Pisah `live` (anonim, tanpa detail) dan `ready` (detail, dibatasi). | Sedang | E6 |
 | K7 | `ClockSkew` JWT default 5 menit → access token 15 menit efektif berlaku 20 menit. Set eksplisit. | Rendah | E7 |
+| K9 | Paket rentan sejak v1: `MySqlConnector` 2.3.5 (password DB bisa bocor ke MITM pada mode TLS zero-config, GHSA-473q-m89c-ghf8, fix 2.6.1) di semua proyek; `System.Net.Http` 4.3.0 & `System.Text.RegularExpressions` 4.3.0 (High) di proyek test. Di-pin ke versi aman lewat CPM. | Tinggi | E1 |
 | K8 | `RequestLoggingMiddleware` percaya header `X-Forwarded-For` mentah (bisa dipalsukan) → `ForwardedHeaders` middleware dengan proxy tepercaya. Production belum `UseHsts`. | Rendah | E7 |
 
 ### Logika bocor antar layer (L)

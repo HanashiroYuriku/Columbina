@@ -70,8 +70,7 @@ public class GlobalExceptionHandler : IExceptionHandler
 
             // Add your custom exception here:
 
-            ///
-            /// Detault / internal server error
+            // Default / internal server error
             default:
                 problemDetails.Title = "Internal Server Error";
                 problemDetails.Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1";
