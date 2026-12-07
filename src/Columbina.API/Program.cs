@@ -2,6 +2,7 @@ using Columbina.Api.Extensions;
 using Columbina.Api.Middlewares;
 using Columbina.Application;
 using Columbina.Infrastructure;
+using Columbina.Infrastructure.Data.Seeding;
 using Serilog;
 
 // Setup Serilog Logging
@@ -29,6 +30,17 @@ try
 
     // Build builder
     var app = builder.Build();
+
+    // Seed the first admin account. A failure (e.g. database down) is logged but doesn't stop the API
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<AdminSeeder>().SeedAsync();
+    }
+    catch (Exception e)
+    {
+        Log.Error(e, "[ERROR] Failed to seed the first admin account");
+    }
 
     // Configure HTTP Pipeline
     app.UseExceptionHandler();

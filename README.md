@@ -137,6 +137,16 @@ Ensure MySQL is installed and running on your local machine. Create a new, empty
 ### 2. `appsettings` Setup
 Navigate to `src/Columbina.API` and configure `appsettings.json` (or `appsettings.Development.json`) with your database credentials and JWT Secret.
 
+#### First Admin Account
+There is no self register, and only an admin can create users. On startup the API creates the first admin from the `SeedAdmin` section when no admin exists yet. Set the password through an environment variable instead of committing it:
+```bash
+# PowerShell
+$env:SeedAdmin__Password = "Your-Strong-Password1!"
+# bash
+export SeedAdmin__Password="Your-Strong-Password1!"
+```
+Then log in with `SeedAdmin:Email` (default `admin@columbina.local`). If the password is empty, the API only logs a warning and skips seeding.
+
 ### 3. Package Install
 Run the following command to install all package needed.
 ```bash

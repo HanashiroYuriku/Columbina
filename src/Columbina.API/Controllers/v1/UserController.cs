@@ -21,8 +21,8 @@ public class UserController : ControllerBase
         _mediator = mediator;
     }
 
-    // This end point isn't self register for user
-    [Authorize]
+    // This end point isn't self register for user. Only admins can create users (any role)
+    [Authorize(Roles = nameof(Role.Admin))]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
     {
