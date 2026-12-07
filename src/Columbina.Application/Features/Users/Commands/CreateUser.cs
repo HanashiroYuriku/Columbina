@@ -30,6 +30,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
         RuleFor(v => v.Email)
             .NotEmpty().WithMessage("Email is Required")
             .EmailAddress().WithMessage("Your Email Not Valid")
+            .MaximumLength(150).WithMessage("Email Maximum 150 Characters") // must match the Users.Email column length
             .MustAsync(async (email, ct) =>
             {
                 var existingEmail = await userRepository.GetByEmailAsync(email, ct);

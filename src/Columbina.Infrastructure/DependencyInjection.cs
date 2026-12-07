@@ -3,6 +3,7 @@ using Columbina.Application.Common.Interfaces.Repositories;
 using Columbina.Infrastructure.Authentication;
 using Columbina.Infrastructure.Data;
 using Columbina.Infrastructure.Data.Repositories;
+using Columbina.Infrastructure.Data.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,9 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         // register Database Transaction Manager
         services.AddScoped<IDbTransactionManager, DbTransactionManager>();
+        // register first admin seeder
+        services.Configure<AdminSeedSettings>(configuration.GetSection(AdminSeedSettings.SectionName));
+        services.AddScoped<AdminSeeder>();
 
         return services;
     }

@@ -8,8 +8,8 @@ Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 
 | # | Stage | Branch | Isi temuan | Status |
 |---|-------|--------|------------|--------|
-| E0 | Fondasi: tag `v1.0.0`, branch `v1`, roadmap | – | – | 🟡 tag/branch belum di-push |
-| H1 | Hotfix bug kritis | `fix/critical` | B1, B2, K1 | ⬜ |
+| E0 | Fondasi: tag `v1.0.0`, branch `v1`, roadmap | – | – | ✅ |
+| H1 | Hotfix bug kritis | `fix/critical` | B1, B2, K1, B8 | ✅ |
 | E1 | Strict build & rapikan paket/template | `feat/strict-build` | T1 | ⬜ |
 | E2 | Infrastruktur test (unit + integration) | `feat/tests` | P1, A5 | ⬜ |
 | E3 | CI (GitHub Actions) | `feat/ci` | – | ⬜ |
@@ -26,6 +26,7 @@ Urutan: bug kritis dulu (H1) → strict build → test + CI sebelum refactor per
 - **B1** migration tidak sinkron dengan model.
 - **B2** batas panjang email.
 - **K1** celah otorisasi create user.
+- **B8** seed admin pertama.
 
 ## E1 — Strict build
 - `Directory.Build.props` di root: `Nullable`, `ImplicitUsings`, `TargetFramework`, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `AnalysisLevel` — hapus duplikasinya dari tiap `.csproj`.
@@ -81,6 +82,7 @@ Lihat K3–K8.
 | B5 | `GetAllAsync` hanya order by `CreatedAt` → kalau ada nilai sama, urutan antar halaman tidak stabil (data bisa dobel/hilang). Tambah `ThenBy(Id)`. Komentarnya juga salah ("Order by username"). | Sedang | E5 |
 | B6 | `UpdatedAt` non-nullable dengan default `DateTime.MinValue` → baris baru tersimpan `0001-01-01`. Jadikan `DateTime?`. | Rendah | E5 |
 | B7 | Soft delete setengah jadi: `IsDeleted` tidak pernah difilter (tidak ada global query filter), sementara `IUserRepository.Delete` melakukan hard delete. Audit `CreatedBy`/`UpdatedBy` tidak pernah diisi. Usulan: `SaveChangesInterceptor` + `ICurrentUserService` + query filter. | Sedang | E5 |
+| B8 | Tidak ada akun awal: membuat user butuh login, tapi database baru tidak punya user sama sekali. Setelah K1 (khusus Admin) jadi tidak bisa dipakai. Solusi: `AdminSeeder` membuat admin pertama dari konfigurasi `SeedAdmin` saat startup kalau belum ada Admin; password lewat env var. | Kritis | H1 |
 
 ### Keamanan (K)
 | # | Temuan | Prioritas | Stage |
@@ -126,11 +128,14 @@ Lihat K3–K8.
 ## Keputusan
 - 2026-12-07 — Komentar kode berbahasa Inggris.
 - 2026-12-07 — File terkait AI tidak masuk repo (di-ignore di `.gitignore`).
+- 2026-12-07 — B1 diperbaiki dengan mengedit `InitialCreate` langsung, bukan menambah migration rename: belum ada database yang perlu dipertahankan (DB lama di-drop). Database yang terlanjur dibuat dengan kolom `CreateAt` harus di-drop dan dibuat ulang.
+
+- 2026-12-07 — `docs/` di-exclude dari template (`dotnet new`), dikerjakan di E1 (T1).
+- 2026-12-07 — Gagal validasi aturan (FluentValidation) → **422**; request rusak (JSON tidak valid, tipe/route salah) tetap **400**. Dikerjakan di E4 bersama B4.
+- 2026-12-07 — Multi-device session (K4): tabel `RefreshToken` per sesi (hash token, expiry, revokedAt, replacedBy, info perangkat) + rotasi + deteksi reuse (revoke seluruh rantai). Dikerjakan di E7.
 
 ## Keputusan terbuka
-- `docs/` ikut ke proyek hasil generate atau di-exclude (T1).
-- Status validasi gagal: 400 (sekarang) atau 422.
-- Butuh multi-device session (K4)? Menentukan perlu tidaknya entity `RefreshToken` terpisah.
+- _(kosong)_
 
 ## Backlog (refactor di luar scope, dicatat dulu)
 - _(kosong)_
