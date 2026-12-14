@@ -28,6 +28,8 @@
     <PackageVersion Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.21.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.21.0" />
+    <!-- Transitive pin: Microsoft.IdentityModel.Tokens 8.21.0 pulls 10.0.2 (DoS, GHSA-jhxf-6qff-p2jg, fixed in 10.0.16) -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Application">
