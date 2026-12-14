@@ -1,6 +1,6 @@
 # Roadmap Enhancement — Columbina
 
-Baseline: tag `v1.0.0` / branch `v1` (commit `b98b2b1`). Semua perubahan dikerjakan di branch `feat/...` atau `fix/...` → merge ke `main`.
+Baseline: tag `v1.0.0` / branch `v1` (commit `b98b2b1`). Sampai E2 dikerjakan di branch `feat/...`/`fix/...` lalu di-merge; sejak 2026-12-14 langsung di `main` (satu atau beberapa commit per stage).
 
 Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 
@@ -12,11 +12,11 @@ Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 | H1 | Hotfix bug kritis | `fix/critical` | B1, B2, K1, B8 | ✅ |
 | E1 | Strict build & rapikan paket/template | `feat/strict-build` | T1, K9 | ✅ |
 | E2 | Infrastruktur test (unit + integration) | `feat/tests` | P1, A5, K10 | ✅ |
-| E3 | CI (GitHub Actions) | `feat/ci` | – | ⬜ |
-| E4 | Error handling & logging | `feat/exception-handler` | B3, B4, B9, L4, P2, P5 | ⬜ |
-| E5 | Domain invariant & batas layer | `feat/domain-invariants` | B5, B6, B7, L1, L2, L3, L5, L6 | ⬜ |
-| E6 | Docker & konfigurasi | `feat/docker` | K2, K6, P4 | ⬜ |
-| E7 | Hardening auth | `feat/auth-hardening` | K3, K4, K5, K7, K8 | ⬜ |
+| E3 | CI (GitHub Actions) | `main` | – | ⬜ |
+| E4 | Error handling & logging | `main` | B3, B4, B9, L4, P2, P5 | ⬜ |
+| E5 | Domain invariant & batas layer | `main` | B5, B6, B7, L1, L2, L3, L5, L6 | ⬜ |
+| E6 | Docker & konfigurasi | `main` | K2, K6, P4 | ⬜ |
+| E7 | Hardening auth | `main` | K3, K4, K5, K7, K8 | ⬜ |
 
 Urutan: bug kritis dulu (H1) → strict build → test + CI sebelum refactor perilaku (E4–E5) supaya regresi tertangkap → Docker → hardening auth (butuh test yang sudah ada).
 
@@ -188,6 +188,8 @@ Lihat K3–K8.
 - 2026-12-07 — Multi-device session (K4): tabel `RefreshToken` per sesi (hash token, expiry, revokedAt, replacedBy, info perangkat) + rotasi + deteksi reuse (revoke seluruh rantai). Dikerjakan di E7.
 
 - 2026-12-14 — Test: xunit v3 + assert bawaan xunit + NSubstitute; integration test pakai MySQL asli (Testcontainers), bukan SQLite/InMemory, supaya perilaku Pomelo/MySQL ikut teruji.
+
+- 2026-12-14 — Tidak pakai branch per stage lagi: proyek dikerjakan sendiri, jadi stage berikutnya di-commit langsung ke `main`. Syarat sebelum push: build, format, test, dan cek paket rentan bersih.
 
 ## Keputusan terbuka
 - _(kosong)_
