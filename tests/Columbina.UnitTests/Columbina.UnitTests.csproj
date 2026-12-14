@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain and application rules only: no database, no HTTP, dependencies are mocked -->
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Columbina.Domain\Columbina.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Columbina.Application\Columbina.Application.csproj" />
+  </ItemGroup>
+
+</Project>

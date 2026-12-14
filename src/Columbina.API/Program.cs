@@ -81,3 +81,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+// Exposes the entry point to WebApplicationFactory<Program> in the integration tests
+public partial class Program;

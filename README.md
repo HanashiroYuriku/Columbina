@@ -22,7 +22,8 @@ A modular backend template utilizing Clean Architecture, Vertical Slicing, and C
 6. **Design Pattern:** Application of the Repository Pattern, serving as an abstraction layer to isolate business logic from direct data access operations.
 7. **System Security:** Securing credentials and sensitive data through cryptographic hashing mechanisms using the BCrypt.Net-Next library.
 8. **Activity Logging:** Implementation of a comprehensive logging system encompassing inbound request logging, as well as behavior monitoring for every Command and Query execution.
-9. **Upcoming Developments:** Planned integration of component testing (Unit Testing) and container-based infrastructure management utilizing Docker.
+9. **Automated Testing:** Unit tests (xUnit v3 + NSubstitute), integration tests over the full HTTP pipeline against a real MySQL container (Testcontainers), and architecture tests (NetArchTest) that guard the layer dependencies.
+10. **Upcoming Developments:** Container-based infrastructure management utilizing Docker.
 
 ## Template Structure
 ```text
@@ -137,6 +138,8 @@ Ensure MySQL is installed and running on your local machine. Create a new, empty
 ### 2. `appsettings` Setup
 Navigate to `src/Columbina.API` and configure `appsettings.json` (or `appsettings.Development.json`) with your database credentials and JWT Secret.
 
+Set `Database:ServerVersion` to your MySQL server version (default `8.4.0-mysql`). The version is read from configuration instead of being detected, so the API can start (and tests can run) without opening a database connection.
+
 #### First Admin Account
 There is no self register, and only an admin can create users. On startup the API creates the first admin from the `SeedAdmin` section when no admin exists yet. Set the password through an environment variable instead of committing it:
 ```bash
@@ -203,9 +206,25 @@ dotnet build
 # 2b. Check for packages with known vulnerabilities
 dotnet list package --vulnerable --include-transitive
 
-# 3. Ensure all unit tests pass perfectly (Unit Testing not implemented yet)
+# 3. Run all tests (integration tests need Docker running)
 dotnet test
 ```
+
+## Testing
+| Project | What it covers | Needs |
+|---------|----------------|-------|
+| `Columbina.UnitTests` | Domain entities, command/query handlers and validators, with repositories mocked (NSubstitute) | nothing |
+| `Columbina.IntegrationTests` | Every endpoint through the real HTTP pipeline (`WebApplicationFactory`) against MySQL 8.4 in a throwaway container (Testcontainers), plus a check that the EF model matches the latest migration | Docker |
+| `Columbina.ArchitectureTests` | Layer dependency rules (Domain → nothing, Application → Domain only, Infrastructure ↛ API) | nothing |
+
+```bash
+dotnet test                                              # everything
+dotnet test --project tests/Columbina.UnitTests          # one project (.NET 10 SDK syntax)
+dotnet test tests/Columbina.UnitTests                    # one project (.NET 8 SDK syntax)
+```
+* Integration tests share one container and one API instance, so each test creates its own data with unique names (`TestData.UniqueUsername()`) instead of expecting an empty database.
+* `MigrationSnapshotTests` fails when an entity or EF configuration changed without `dotnet ef migrations add`. It needs no database.
+* `global.json` opts `dotnet test` into Microsoft.Testing.Platform, which the .NET 10 SDK requires for xUnit v3. The .NET 8 SDK ignores that setting and runs the same tests through VSTest.
 
 ## Standardized Pagination
 

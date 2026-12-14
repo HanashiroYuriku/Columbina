@@ -11,7 +11,7 @@ Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 | E0 | Fondasi: tag `v1.0.0`, branch `v1`, roadmap | – | – | ✅ |
 | H1 | Hotfix bug kritis | `fix/critical` | B1, B2, K1, B8 | ✅ |
 | E1 | Strict build & rapikan paket/template | `feat/strict-build` | T1, K9 | ✅ |
-| E2 | Infrastruktur test (unit + integration) | `feat/tests` | P1, A5 | ⬜ |
+| E2 | Infrastruktur test (unit + integration) | `feat/tests` | P1, A5, K10 | ✅ |
 | E3 | CI (GitHub Actions) | `feat/ci` | – | ⬜ |
 | E4 | Error handling & logging | `feat/exception-handler` | B3, B4, B9, L4, P2, P5 | ⬜ |
 | E5 | Domain invariant & batas layer | `feat/domain-invariants` | B5, B6, B7, L1, L2, L3, L5, L6 | ⬜ |
@@ -20,14 +20,16 @@ Status: ⬜ belum · 🟡 jalan · ✅ selesai · ⏸ ditunda
 
 Urutan: bug kritis dulu (H1) → strict build → test + CI sebelum refactor perilaku (E4–E5) supaya regresi tertangkap → Docker → hardening auth (butuh test yang sudah ada).
 
-## Catatan lanjut (update 2026-12-07)
+## Catatan lanjut (update 2026-12-14)
 
 ### Sudah
 - E0: tag `v1.0.0` + branch `v1` (commit `b98b2b1`) sudah di GitHub.
 - H1 (`fix/critical`) dan E1 (`feat/strict-build`) sudah di-merge ke `main`.
 - Build: strict 0 warning, `dotnet format --verify-no-changes` bersih, 0 paket rentan.
+- E2 (`feat/tests`) selesai 2026-12-14: 40 unit test, 14 integration test (MySQL 8.4 via Testcontainers), 7 architecture test, semua lolos. Integration test sekaligus memverifikasi poin 1–4 di bawah terhadap MySQL sungguhan (migration, seed admin, 403 untuk role `User`, pagination).
 
 ### Belum terverifikasi (butuh MySQL)
+Poin 1–4 sudah dicakup integration test E2 (container MySQL 8.4). Yang belum: menjalankannya manual terhadap MySQL lokal (Laragon 8.4.3 di laptop ini).
 H1 dan E1 baru diuji tanpa database (cek model vs snapshot, SQL migration, API start). Setelah MySQL siap, cek:
 1. `dotnet ef database update` jalan dan tabel `Users` punya kolom `CreatedAt` (bukan `CreateAt`).
 2. API start dengan `SeedAdmin__Password` → log "First admin account ... created".
@@ -48,10 +50,10 @@ H1 dan E1 baru diuji tanpa database (cek model vs snapshot, SQL migration, API s
 4. Jalankan API dengan password seed lewat env var: `$env:SeedAdmin__Password = "..."` (PowerShell), lalu login `admin@columbina.local`.
 5. Untuk E2 (integration test via Testcontainers) perlu **Docker Desktop** di laptop yang dipakai.
 
-### Berikutnya: E2 — Infrastruktur test
-1. Prasyarat **P1**: ganti `ServerVersion.AutoDetect` di `Infrastructure/DependencyInjection.cs` dengan versi server dari konfigurasi (supaya test & startup tidak butuh koneksi DB).
-2. Ganti `tests/Columbina.Tests` dengan `Columbina.UnitTests` + `Columbina.IntegrationTests` (+ opsional `Columbina.ArchitectureTests`); update versi xunit/test SDK di `Directory.Packages.props` (pin `System.Net.Http`/`System.Text.RegularExpressions` bisa dihapus kalau sudah tidak ditarik).
-3. Test awal: daftar di bagian E2 di bawah, termasuk test model EF vs migration (cegah B1 terulang).
+### Berikutnya: E3 — CI
+1. GitHub Actions di runner ubuntu (Docker sudah ada untuk Testcontainers): `dotnet tool restore` → `dotnet format --verify-no-changes` → `dotnet build` → `dotnet test` → `dotnet list package --vulnerable --include-transitive` (gagalkan job kalau ada temuan).
+2. SDK dari `global.json` (`actions/setup-dotnet` dengan `global-json-file`). Catatan: `global.json` di repo `8.0.423`; di laptop ini sempat diubah lokal ke `10.0.400` (tidak di-commit).
+3. Opsional: `dotnet new install .` + `dotnet new columbina` + build & test hasil generate.
 
 ---
 
@@ -76,9 +78,18 @@ H1 dan E1 baru diuji tanpa database (cek model vs snapshot, SQL migration, API s
 - **T1** exclude template, **K9** paket rentan.
 
 ## E2 — Infrastruktur test
-- Pecah `tests/Columbina.Tests` (placeholder) jadi `Columbina.UnitTests` (domain + handler, tanpa I/O), `Columbina.IntegrationTests` (`WebApplicationFactory` + MySQL via Testcontainers), dan opsional `Columbina.ArchitectureTests` (NetArchTest).
-- Prasyarat: **P1** (koneksi DB saat registrasi service).
-- Test awal: login/refresh, create user, get by id (404), pagination, bentuk respons ProblemDetails, dan satu test yang memastikan model EF sinkron dengan migration (mencegah B1 terulang).
+- **P1**: `ServerVersion.AutoDetect` diganti `ServerVersion.Parse(configuration["Database:ServerVersion"])` (default `8.4.0-mysql` di `appsettings.json`; startup gagal dengan pesan jelas kalau kosong).
+- `tests/Columbina.Tests` (placeholder) dihapus, diganti:
+  - `Columbina.UnitTests` (Domain + Application, mock NSubstitute): `User`, validator & handler `CreateUser`, `GetUserById`, `Login`, `RefreshToken`, `PagedList`.
+  - `Columbina.IntegrationTests` (API + MySQL 8.4 via Testcontainers): satu container + satu `WebApplicationFactory` per run (`ApiTestGroup` collection), migration dijalankan sebelum host start supaya `AdminSeeder` jalan. Test: login/refresh (rotasi, token lama ditolak, tanpa cookie), create (201, duplikat, 401, 403 role `User`), get by id 404 ProblemDetails, pagination, health. Data unik per test, bukan reset DB.
+  - `MigrationSnapshotTests`: model EF vs snapshot migration terakhir (cegah B1), tanpa DB. Sudah dicoba gagal saat `UpdatedAt` dibuat nullable tanpa migration.
+  - `Columbina.ArchitectureTests` (NetArchTest): arah dependensi antar layer + cek konstanta namespace cocok dengan assembly.
+- `public partial class Program;` di `Program.cs` untuk `WebApplicationFactory<Program>`.
+- Paket test: xunit.v3 4.0.4, xunit.runner.visualstudio 4.0.2, Microsoft.NET.Test.Sdk 18.13.0, coverlet.collector 10.1.1, NSubstitute 6.2.0, Microsoft.AspNetCore.Mvc.Testing 8.0.34, Testcontainers.MySql 4.17.0, NetArchTest.Rules 1.3.2. Pin `System.Net.Http`/`System.Text.RegularExpressions` dihapus (tidak ditarik lagi). Tanpa FluentAssertions (v8 berlisensi komersial).
+- `tests/Directory.Build.props` (pengaturan bersama, `OutputType=Exe` untuk xunit v3) dan `tests/.editorconfig` (CA1707 off: nama test `Method_Scenario_Result`).
+- `global.json`: `"test": { "runner": "Microsoft.Testing.Platform" }`. SDK 10 menolak `dotnet test` mode VSTest untuk xunit v3; SDK 8 mengabaikan setting ini.
+- **K10** di-pin di stage ini karena ditemukan saat cek paket rentan.
+- Test yang mengunci perilaku sekarang dan **harus diubah** di stage berikutnya: validasi gagal → 400 (E4 jadi 422), email duplikat → 400 (E5/L2 jadi 409).
 
 ## E3 — CI
 - GitHub Actions: restore → `dotnet format --verify-no-changes` → build (strict) → test (runner ubuntu sudah punya Docker untuk Testcontainers).
@@ -135,6 +146,7 @@ Lihat K3–K8.
 | K6 | `/api/health` anonim dengan `UIResponseWriter` → detail & pesan exception DB terbuka ke publik. Pisah `live` (anonim, tanpa detail) dan `ready` (detail, dibatasi). | Sedang | E6 |
 | K7 | `ClockSkew` JWT default 5 menit → access token 15 menit efektif berlaku 20 menit. Set eksplisit. | Rendah | E7 |
 | K9 | Paket rentan sejak v1: `MySqlConnector` 2.3.5 (password DB bisa bocor ke MITM pada mode TLS zero-config, GHSA-473q-m89c-ghf8, fix 2.6.1) di semua proyek; `System.Net.Http` 4.3.0 & `System.Text.RegularExpressions` 4.3.0 (High) di proyek test. Di-pin ke versi aman lewat CPM. | Tinggi | E1 |
+| K10 | `Microsoft.Bcl.Cryptography` 10.0.2 (transitif dari `Microsoft.IdentityModel.Tokens` 8.21.0) kena advisory DoS High GHSA-jhxf-6qff-p2jg (terbit 2026-12-10, fix 10.0.16). Di-pin 10.0.16 lewat CPM. | Tinggi | E2 |
 | K8 | `RequestLoggingMiddleware` percaya header `X-Forwarded-For` mentah (bisa dipalsukan) → `ForwardedHeaders` middleware dengan proxy tepercaya. Production belum `UseHsts`. | Rendah | E7 |
 
 ### Logika bocor antar layer (L)
@@ -164,7 +176,7 @@ Lihat K3–K8.
 | A2 | `JwtMiddleware` sebenarnya `JwtBearerEvents`, bukan middleware → nama & folder menyesatkan. | Rendah | E4 |
 | A3 | Swagger security scheme pakai `ApiKey` → `Http` + `bearer`. | Rendah | backlog |
 | A4 | README tidak sinkron (struktur `tests/`, folder yang belum ada, "Unit Testing not implemented yet"). Update di akhir tiap stage. | Rendah | tiap stage |
-| A5 | Project test hanya mereferensi API, belum ada pemisahan unit/integration. | – | E2 |
+| A5 | Project test hanya mereferensi API, belum ada pemisahan unit/integration. ✅ | – | E2 |
 
 ## Keputusan
 - 2026-12-07 — Komentar kode berbahasa Inggris.
@@ -174,6 +186,8 @@ Lihat K3–K8.
 - 2026-12-07 — `docs/` di-exclude dari template (`dotnet new`), dikerjakan di E1 (T1).
 - 2026-12-07 — Gagal validasi aturan (FluentValidation) → **422**; request rusak (JSON tidak valid, tipe/route salah) tetap **400**. Dikerjakan di E4 bersama B4.
 - 2026-12-07 — Multi-device session (K4): tabel `RefreshToken` per sesi (hash token, expiry, revokedAt, replacedBy, info perangkat) + rotasi + deteksi reuse (revoke seluruh rantai). Dikerjakan di E7.
+
+- 2026-12-14 — Test: xunit v3 + assert bawaan xunit + NSubstitute; integration test pakai MySQL asli (Testcontainers), bukan SQLite/InMemory, supaya perilaku Pomelo/MySQL ikut teruji.
 
 ## Keputusan terbuka
 - _(kosong)_

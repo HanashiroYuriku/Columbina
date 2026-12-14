@@ -19,10 +19,15 @@ public static class DependencyInjection
     {
         // === Pomelo MySQL
         var connectionString = configuration.GetConnectionString("DefaultConnection");
+        // Server version comes from configuration (e.g. "8.4.0-mysql") instead of ServerVersion.AutoDetect,
+        // which opens a database connection every time DbContext options are built and fails when the database is down
+        var serverVersion = ServerVersion.Parse(
+            configuration["Database:ServerVersion"]
+            ?? throw new InvalidOperationException("Database:ServerVersion is not configured (e.g. \"8.4.0-mysql\")"));
         // register Pomelo
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+            options.UseMySql(connectionString, serverVersion);
         });
 
         // register Password Hash

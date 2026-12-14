@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Guards the layer dependency rules (Domain <- Application <- Infrastructure <- API) -->
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Columbina.API\Columbina.API.csproj" />
+  </ItemGroup>
+
+</Project>

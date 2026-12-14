@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Full HTTP pipeline against a real MySQL in Docker (Testcontainers): Docker must be running -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.MySql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Columbina.API\Columbina.API.csproj" />
+  </ItemGroup>
+
+</Project>
