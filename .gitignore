@@ -13,11 +13,9 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-# AI assistant files (kept outside the repo)
-CLAUDE.md
+# Personal AI assistant files (AGENTS.md and CLAUDE.md are shared)
 CLAUDE.local.md
 .claude/
-AGENTS.md
 GEMINI.md
 .cursor/
 .cursorrules

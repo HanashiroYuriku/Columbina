@@ -3,6 +3,8 @@
 Columbina is a .NET backend template for building web APIs with Clean Architecture, Vertical Slices and CQRS. Every use case lives in one feature folder, and architecture tests keep the layers apart.
 
 > **Status:** ready to use as a template. Login, refresh tokens, user management, health checks and three kinds of tests work end to end. Not included yet: CI and Docker, see [Known Limitations](#known-limitations).
+>
+> **Using an AI agent?** This project includes an [AGENTS.md](AGENTS.md). Many agents read it by themselves. If yours does not, ask it: "Read AGENTS.md, then help me use this template."
 
 ## Technical Specifications
 
@@ -94,6 +96,7 @@ Columbina/
 │   ├── Columbina.UnitTests/           # Domain and application logic, no I/O
 │   ├── Columbina.IntegrationTests/    # Endpoints against a real MySQL container
 │   └── Columbina.ArchitectureTests/   # Layer dependency rules
+├── AGENTS.md                          # Guide for AI agents (CLAUDE.md points to it)
 ├── docs/ROADMAP.md                    # Planned work (in Indonesian)
 ├── .config/dotnet-tools.json          # Pinned dotnet-ef version
 ├── .template.config/template.json     # Makes this repository a `dotnet new` template
