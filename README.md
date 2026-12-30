@@ -349,6 +349,10 @@ dotnet test
 * **Hanashiro Yuriku | Dionisius Geovanni Caesario**
 * **Gemini** - *AI Pair Programmer*
   Served as a technical consultant and coding assistant, providing architectural insights and collaborative debugging throughout the development journey.
+* **Claude Code** - *AI Pair Programmer*
+  Prepared the README and the AGENTS.md guide of the template.
+* **Yuriku & Agents** - *Personal AI team, powered by Claude*
+  Tokiha (Application Maintainer): checks the README of the template against the shared format, and its entry in the shared project list.
 * #### Based on the [C&#111;lumbina Template](https://github.com/HanashiroYuriku/C&#111;lumbina) by Hanashiro Yuriku.
 
 **Disclaimer:** *The name C&#111;lumbina is inspired by a character from Genshin Impact. This project is open-source, purely for personal/educational purposes, and is not affiliated with, endorsed, or sponsored by HoYoverse/Cognosphere.*
